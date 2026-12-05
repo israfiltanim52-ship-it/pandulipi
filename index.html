@@ -55,7 +55,7 @@ textarea{min-height:150px;resize:vertical}
 .pr .pad{padding:10px}.pr b{font-size:14px;display:block}.pr .pc{color:var(--pt);font-weight:700;margin:2px 0 8px}
 .pr .btn{padding:7px 0;font-size:13px;width:100%}
 .pcv{height:120px;border-radius:16px;position:relative}
-.pav{width:84px;height:84px;font-size:32px;border:4px solid var(--bg);margin:-42px auto 0;position:relative}
+.pav{width:112px;height:112px;font-size:44px;border:4px solid var(--bg);margin:-56px auto 0;position:relative}
 .cam{position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:var(--card);color:var(--pt);display:grid;place-items:center;border:1px solid var(--ln);cursor:pointer}
 .cam svg{width:14px;height:14px}
 .st{display:flex;justify-content:center;gap:26px;margin:10px 0;text-align:center}.st b{display:block;font-size:18px}.st span{font-size:12px;color:var(--mu)}
@@ -79,11 +79,14 @@ textarea{min-height:150px;resize:vertical}
 .cert p{font-size:14px;line-height:1.7}
 .note{background:rgba(201,138,26,.12);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:14px}
 .empty{text-align:center;padding:60px 20px;color:var(--mu)}
+.ni{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.ni svg{width:18px;height:18px;color:var(--g);flex:none;margin-top:2px}
+.sr{padding:12px 0;border-bottom:1px solid var(--ln);cursor:pointer}.sr b{font-size:15px}
 </style></head>
 <body>
 <div class="app" id="app">
 <header><div class="logo">পাণ্ডুলিপি<i>.</i></div>
-<div class="hi"><button class="ib" aria-label="সার্চ" onclick="toast('সার্চ শিগগিরই আসছে')" id="i-s"></button><button class="ib" aria-label="নোটিফিকেশন" onclick="toast('নতুন কোনো নোটিফিকেশন নেই')"><span id="i-b"></span><span class="bd">৩</span></button></div></header>
+<div class="hi"><button class="ib" aria-label="সার্চ" onclick="openSearch()" id="i-s"></button><button class="ib" aria-label="নোটিফিকেশন" onclick="need(openNotif)"><span id="i-b"></span><span class="bd" id="nb" style="display:none"></span></button></div></header>
 <main id="m"></main>
 <nav id="nv"></nav>
 <div class="ov" id="ov" onclick="if(event.target===this)closeOv()"><div class="sh" id="sh"></div></div>
@@ -93,10 +96,12 @@ textarea{min-height:150px;resize:vertical}
 const $=id=>document.getElementById(id),n=x=>String(x).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 const I={home:'<path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',bag:'<path d="M6 7h12l1 13H5zM9 7a3 3 0 016 0"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.3l2-1.5-2-3.4-2.3 1a7 7 0 00-2.2-1.3L14 3h-4l-.4 2.5a7 7 0 00-2.2 1.3l-2.3-1-2 3.4 2 1.5A7 7 0 005 12c0 .4 0 .9.1 1.3l-2 1.5 2 3.4 2.3-1a7 7 0 002.2 1.3L10 21h4l.4-2.5a7 7 0 002.2-1.3l2.3 1 2-3.4-2-1.5c.1-.4.1-.9.1-1.3z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',bell:'<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>',heart:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/>',cm:'<path d="M21 12a8 8 0 01-11.5 7.2L3 21l1.8-6A8 8 0 1121 12z"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',aw:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.500-8"/>',bk:'<path d="M6 3h12v18l-6-4-6 4z"/>'};
 const ic=k=>'<svg viewBox="0 0 24 24">'+I[k]+'</svg>';
+I.share='<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>';
 $('i-s').innerHTML=ic('search');$('i-b').innerHTML=ic('bell');
-const G=['linear-gradient(135deg,#5C3A21,#8a6a4a)','linear-gradient(135deg,#2f4a5a,#6b8fa3)','linear-gradient(135deg,#6b4a2b,#C98A1A)','linear-gradient(135deg,#3d5a3a,#8fae7a)','linear-gradient(135deg,#1f2a44,#5b6aa0)','linear-gradient(135deg,#7a3b3b,#c98a6a)'];
+const CV=['rain','book','tea','village','sky','river'];
+const G=CV.map(c=>`url('assets/covers/${c}.svg') center/cover no-repeat`);
 const CVN=['বৃষ্টি','বই','চা','গ্রাম','রাতের আকাশ','নদী'];
-let S={tab:'home',cat:'সব',user:null,fol:0,cart:0,dark:0,wcat:'গল্প',wcv:-1,role:'পাঠক',pend:null,liked:{},saved:{},ff:{},
+let S={tab:'home',cat:'সব',user:null,fol:0,cart:0,dark:0,wcat:'গল্প',wcv:-2,dt:'',db:'',wimg:null,role:'পাঠক',pend:null,liked:{},saved:{},ff:{},
 posts:[{t:'বৃষ্টিভেজা বিকেল',a:'রুমানা আক্তার',c:'গল্প',l:128,cm:14,g:0,v:1,x:'জানালার ওপাশে বৃষ্টি নামল। চায়ের কাপে শেষ চুমুক দিয়ে সে ভাবল, কিছু চিঠি কখনো পাঠানো হয় না...'},
 {t:'নদীর কাছে ফিরে যাওয়া',a:'তানভীর হাসান',c:'কবিতা',l:86,cm:9,g:5,v:0,x:'ভোরের কুয়াশায় নদীটা নিঃশব্দ, আমি ফিরে এসেছি তোমার ঘাটে...'},
 {t:'গ্রামের শেষ ডাকপিয়ন',a:'সাবিনা ইয়াসমিন',c:'উপন্যাস',l:210,cm:31,g:3,v:1,x:'সাইকেলের ঘণ্টা শুনলেই পুরো পাড়া জানালায় এসে দাঁড়াত...'},
@@ -110,17 +115,17 @@ function openOv(h){$('sh').innerHTML=h;$('ov').classList.add('show')}
 function closeOv(){$('ov').classList.remove('show')}
 function init(){return S.user?S.user.name.trim()[0]:'অ'}
 function verif(p){return p.v?`<svg viewBox="0 0 24 24" style="width:15px;height:15px;color:#C98A1A;vertical-align:-2px">${I.ok}</svg>`:''}
-function card(p,i){return `<div class="card"><div class="cv" style="background:${G[p.g]}"><span class="tag">${p.c}</span><div class="big">${p.a[0]}</div></div>
+function card(p,i){return `<div class="card"><div class="cv" style="background:${bgOf(p)}"><span class="tag">${p.c}</span><div class="big">${p.a[0]}</div></div>
 <div class="pad"><div class="ttl">${p.t}</div><button class="au" onclick="viewP(${i})">${p.a}</button> ${verif(p)}
 <button class="au" style="color:var(--mu);font-weight:400;margin-left:6px" onclick="need(()=>toggleF(${i}))">${S.ff[p.a]?'অনুসরণ করছেন':'+ অনুসরণ'}</button>
 <div class="row"><button class="act ${S.liked[i]?'on':''}" onclick="need(()=>like(${i}))">${ic('heart')}${n(p.l+(S.liked[i]?1:0))}</button>
 <button class="act" onclick="need(()=>toast('কমেন্ট বক্স খুলবে'))">${ic('cm')}${n(p.cm)}</button>
 <button class="act ${S.saved[i]?'on':''}" style="${S.saved[i]?'color:var(--g)':''}" onclick="need(()=>{S.saved[${i}]=!S.saved[${i}];toast(S.saved[${i}]?'পড়ার তালিকায় রাখা হলো':'তালিকা থেকে সরানো হলো');rn()})">${ic('bk')}</button>
-<button class="btn sp" onclick="rd(${i})">পড়ুন</button></div></div></div>`}
+<button class="act" onclick="shr(${i})">${ic('share')}</button><button class="btn sp" onclick="rd(${i})">পড়ুন</button></div></div></div>`}
 function like(i){S.liked[i]=!S.liked[i];rn()}
 function toggleF(i){const a=S.posts[i].a;S.ff[a]=!S.ff[a];toast(S.ff[a]?a+'-কে অনুসরণ করছেন':'অনুসরণ বাদ হয়েছে');rn()}
-function rd(i){const p=S.posts[i];openOv(`<div class="cv" style="background:${G[p.g]};border-radius:14px;height:100px;margin-bottom:12px"><span class="tag">${p.c}</span></div><div class="ttl" style="font-size:22px">${p.t}</div><div class="mu" style="margin-bottom:10px">${p.a}</div><p style="line-height:1.9;margin-bottom:16px">${p.x}</p><button class="btn l w" onclick="closeOv()">বন্ধ করুন</button>`)}
-function viewP(i){const p=S.posts[i];openOv(`<div class="pcv" style="background:${G[p.g]}"></div><div class="av pav">${p.a[0]}</div><div style="text-align:center;font-weight:700;font-size:19px;margin-top:6px">${p.a} ${verif(p)}</div><div class="mu" style="text-align:center">লেখক</div>
+function rd(i){const p=S.posts[i];openOv(`<div class="cv" style="background:${bgOf(p)};border-radius:14px;height:100px;margin-bottom:12px"><span class="tag">${p.c}</span></div><div class="ttl" style="font-size:22px">${p.t}</div><div class="mu" style="margin-bottom:10px">${p.a}</div><p style="line-height:1.9;margin-bottom:16px">${p.x}</p><button class="btn l w" onclick="closeOv()">বন্ধ করুন</button>`)}
+function viewP(i){const p=S.posts[i];openOv(`<div class="pcv" style="background:${bgOf(p)}"></div><div class="av pav">${p.a[0]}</div><div style="text-align:center;font-weight:700;font-size:19px;margin-top:6px">${p.a} ${verif(p)}</div><div class="mu" style="text-align:center">লেখক</div>
 <div class="row" style="margin:14px 0"><button class="btn sp" style="flex:1" onclick="closeOv();need(()=>toggleF(${i}))">${S.ff[p.a]?'অনুসরণ করছেন':'অনুসরণ করুন'}</button><button class="btn l" style="flex:1" onclick="need(()=>toast('বন্ধুত্বের অনুরোধ পাঠানো হয়েছে'))">বন্ধু যোগ করুন</button></div>
 <p class="mu" style="text-align:center;margin-bottom:12px">অন্যের প্রোফাইলে Edit Profile ও Dashboard দেখা যায় না</p><button class="btn l w" onclick="closeOv()">বন্ধ করুন</button>`)}
 function home(){const L=S.posts.map((p,i)=>[p,i]).filter(([p])=>S.cat==='সব'||p.c===S.cat);
@@ -129,11 +134,11 @@ return `<div class="card comp" onclick="need(()=>goT('pen'))"><div class="av">${
 function write(){return `<h2>নতুন লেখা</h2><input id="wt" placeholder="শিরোনাম">
 <select id="wc" onchange="S.wcat=this.value">${['গল্প','কবিতা','উপন্যাস','প্রবন্ধ'].map(c=>`<option ${S.wcat===c?'selected':''}>${c}</option>`).join('')}</select>
 <textarea id="wb" placeholder="এখানে লেখা শুরু করুন..."></textarea>
-<div class="mu" style="margin-bottom:6px">কভার ছবি (ঐচ্ছিক) — না দিলে আপনার প্রোফাইল ছবিই কভার হবে</div>
-<div class="cvp"><div class="${S.wcv<0?'on':''}" style="background:var(--p)" onclick="S.wcv=-1;rn()">আমার ছবি</div>${G.map((g,i)=>`<div class="${S.wcv===i?'on':''}" style="background:${g}" onclick="S.wcv=${i};rn()">${CVN[i]}</div>`).join('')}</div>
+<div class="mu" style="margin-bottom:6px">কভার ছবি (ঐচ্ছিক) — না চাইলে ছবি ছাড়াই প্রকাশ হবে</div>
+<div class="cvp"><div class="${S.wcv===-2?'on':''}" style="background:#eadfce;color:#5C3A21" onclick="setCv(-2)">ছবি ছাড়া</div><div class="${S.wcv===-1?'on':''}" style="background:${S.wimg?`url('${S.wimg}') center/cover`:'var(--p)'}" onclick="$('wf').click()">আমার ছবি</div>${G.map((g,i)=>`<div class="${S.wcv===i?'on':''}" style="background:${g}" onclick="setCv(${i})">${CVN[i]}</div>`).join('')}</div><input type="file" id="wf" accept="image/*" hidden onchange="pickImg(this)">
 <button class="btn w" onclick="need(pub)">প্রকাশ করুন</button>`}
 function pub(){const t=$('wt').value.trim(),b=$('wb').value.trim();if(!t||!b){toast('শিরোনাম ও লেখা দিন');return}
-S.posts.unshift({t,a:S.user.name,c:S.wcat,l:0,cm:0,g:S.wcv<0?0:S.wcv,v:0,x:b});S.mine=(S.mine||0)+1;S.cat='সব';toast('প্রকাশিত হয়েছে');goT('home')}
+S.posts.unshift({t,a:S.user.name,c:S.wcat,l:0,cm:0,g:S.wcv>=0?S.wcv:-1,img:S.wcv===-1?S.wimg:null,v:0,x:b});S.mine=(S.mine||0)+1;S.cat='সব';S.dt='';S.db='';S.wcv=-2;S.wimg=null;toast('প্রকাশিত হয়েছে');goT('home')}
 I.mug='<path d="M5 8h11v8a4 4 0 01-4 4H9a4 4 0 01-4-4zM16 10h2a2 2 0 010 5h-2"/>';I.tee='<path d="M8 4l-5 3 2 4 3-1v10h8V10l3 1 2-4-5-3a4 4 0 01-8 0z"/>';
 const PR=[['বৃষ্টিভেজা বিকেল','৳ ৩২০',1,'b','রুমানা আক্তার'],['গ্রামের শেষ ডাকপিয়ন','৳ ৪২০',3,'b','সাবিনা ইয়াসমিন'],['নদীর কাছে ফিরে যাওয়া','৳ ২৮০',5,'b','তানভীর হাসান'],['কবিতা সংকলন','৳ ২৫০',0,'b','রুমানা আক্তার'],['প্রিমিয়াম কলম','৳ ৪৫০',4,'o','pen'],['সাহিত্য খাতা','৳ ১৮০',2,'o','bk'],['লেখকের ডায়েরি','৳ ২৮০',0,'o','bk'],['পাণ্ডুলিপি মগ','৳ ২২০',2,'o','mug'],['পাণ্ডুলিপি টি-শার্ট','৳ ৫৫০',3,'o','tee']];
 function shop(){return `<div style="display:flex;align-items:center;margin-bottom:12px"><h2 style="margin:0">সাহিত্য বাজার</h2><span class="sp" style="display:flex;align-items:center;gap:4px;color:var(--pt);font-weight:600">${ic('bag')}${n(S.cart)}</span></div>
@@ -145,12 +150,12 @@ const BEN=[['আ','লেখক ব্যাজ','নামের পাশে �
 function prof(){if(!S.user)return `<div class="empty">${ic('user').replace('<svg','<svg style="width:46px;height:46px"')}<p style="margin:12px 0 18px">প্রোফাইল দেখতে লগইন করুন</p><button class="btn" onclick="login()">লগইন করুন</button></div>`;
 const u=S.user,f=S.fol,pc=Math.min(100,f);
 return `<div class="pcv" style="background:${G[0]}"><span class="cam" style="position:absolute;right:10px;bottom:10px" onclick="toast('কভার ছবি বদলানো যাবে')">${ic('cam')}</span></div>
-<div style="position:relative;width:84px;margin:0 auto"><div class="av pav" style="margin:-42px 0 0">${init()}</div><span class="cam" onclick="toast('প্রোফাইল ছবি বদলানো যাবে')">${ic('cam')}</span></div>
+<div style="position:relative;width:112px;margin:0 auto"><div class="av pav" style="margin:-56px 0 0">${init()}</div><span class="cam" onclick="toast('প্রোফাইল ছবি বদলানো যাবে')">${ic('cam')}</span></div>
 <div style="text-align:center;font-weight:700;font-size:20px;margin-top:6px">${u.name}${f>=100?` <svg viewBox="0 0 24 24" style="width:16px;height:16px;color:#C98A1A;vertical-align:-2px">${I.aw}</svg>`:''}</div>
 <div class="mu" style="text-align:center">${u.role}${u.org?' · '+u.org:''}</div>
-<div class="st"><div><b>${n(f)}</b><span>ফলোয়ার</span></div><div><b>${n(1)}</b><span>ফলোয়িং</span></div><div><b>${n(S.mine||0)}</b><span>${u.role==='প্রকাশনী'?'প্রকাশিত বই':'লেখা'}</span></div></div>
-<div class="row" style="margin:0 0 10px"><button class="btn" style="flex:1" onclick="toast('Dashboard শিগগিরই আসছে')">Dashboard</button><button class="btn l" style="flex:1" onclick="toast('Edit Profile শিগগিরই আসছে')">Edit Profile</button></div>
-<h2 style="margin-top:6px;font-size:17px">আমার লেখা</h2>${S.posts.filter(p=>p.a===u.name).map(p=>`<div class="card pad"><b>${p.t}</b><div class="mu">${p.c}</div></div>`).join('')||'<div class="mu" style="margin-bottom:14px">এখনো কোনো লেখা নেই</div>'}
+<div class="st"><div><b>${n(f)}</b><span>ফলোয়ার</span></div><div><b>${n(S.mine||0)}</b><span>${u.role==='প্রকাশনী'?'প্রকাশিত বই':'লেখা'}</span></div></div>
+<div class="row" style="margin:0 0 10px"><button class="btn" style="flex:1" onclick="openDash()">Dashboard</button><button class="btn l" style="flex:1" onclick="openProfEdit()">Edit Profile</button></div>
+<h2 style="margin-top:6px;font-size:17px">আমার লেখা</h2>${S.posts.map((p,i)=>p.a===u.name?`<div class="card pad" style="cursor:pointer" onclick="openPostEdit(${i})"><b>${p.t}</b><div class="mu">${p.c} · এডিট করতে ট্যাপ করুন</div></div>`:'').join('')||'<div class="mu" style="margin-bottom:14px">এখনো কোনো লেখা নেই</div>'}
 <h2 style="font-size:17px">পড়ার তালিকা</h2>${S.posts.map((p,i)=>S.saved[i]?`<div class="card pad"><b>${p.t}</b><div class="mu">${p.a}</div></div>`:'').join('')||'<div class="mu">সেভ করা কোনো লেখা নেই</div>'}`}
 function perks(){need(()=>{const f=S.fol,pc=Math.min(100,f);openOv(`<b style="font-size:18px">${f>=100?'অভিনন্দন! ১০০ ফলোয়ার পূর্ণ':'১০০ ফলোয়ারের সুবিধা'}</b><div class="bar"><i style="width:${pc}%"></i></div><div class="mu">${n(pc)} / ${n(100)} ফলোয়ার</div><div style="margin:8px 0 12px">${BEN.map(([k,a,b])=>`<div class="bn ${f>=100?'ok':''}">${ic(k==='আ'?'ok':k)}<div><b>${a}</b><div class="mu">${b}</div></div></div>`).join('')}</div>${f>=100?'<button class="btn w" onclick="cert()">সংবর্ধনা সনদ দেখুন</button>':'<button class="btn l w" onclick="S.fol=Math.min(100,S.fol+25);rn();perks()">ডেমো: ফলোয়ার ২৫ বাড়ান</button>'}<button class="btn l w" style="margin-top:8px" onclick="closeOv()">বন্ধ করুন</button>`)})}
 function cert(){openOv(`<div class="cert"><div class="lg">পাণ্ডুলিপি<i>.</i></div><h3>সংবর্ধনা সনদপত্র</h3><p>এই মর্মে প্রত্যয়ন করা হচ্ছে যে</p><div class="nm">${S.user.name}</div><p>তাঁর লেখার প্রতি ১০০ জন পাঠকের ভালোবাসা অর্জনের জন্য<br>পাণ্ডুলিপি পরিবারের পক্ষ থেকে আন্তরিক অভিনন্দন।</p><p style="margin-top:14px;font-size:12px;color:#8a8178">পাণ্ডুলিপি অফিশিয়াল</p></div><button class="btn l w" style="margin-top:14px" onclick="closeOv()">বন্ধ করুন</button>`)}
@@ -167,7 +172,31 @@ ${pb?'<input id="lo" placeholder="প্রকাশনীর নাম"><input 
 <div style="text-align:center;margin-top:12px;font-size:13px;color:var(--pt)">পাসওয়ার্ড ভুলে গেছেন?</div>`)}
 function doLogin(g){let nm=g?'রাকিব হাসান':($('ln')||{}).value||'',p=($('lp')||{}).value||'';if(!g){if(!nm.trim()){toast('নাম লিখুন');return}if(p.length<6){toast('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর');return}}
 S.user={name:nm,role:S.role,org:S.role==='প্রকাশনী'?(($('lo')||{}).value||''):''};S.fol=0;closeOv();toast('স্বাগতম, '+nm);const f=S.pend;S.pend=null;rn();if(f)f()}
-function rn(){const A=$('app');A.classList.toggle('dk',!!S.dark);const m=$('m'),y=m.scrollTop;m.innerHTML={home,pen:write,bag:shop,user:prof,gear:sets}[S.tab]();nav();m.scrollTop=y}
+const DEF='linear-gradient(135deg,#5C3A21,#8a6a4a)';
+function bgOf(p){return p.img?`url("${p.img}") center/cover no-repeat`:(p.g>=0&&G[p.g]?G[p.g]:DEF)}
+function notifs(){const me=S.user?S.user.name:null;const L=[];if(!me)return L;
+S.posts.filter(p=>p.a===me).forEach(p=>{if(p.l>0)L.push(`"${p.t}" লেখাটি ${n(p.l)} জন পছন্দ করেছেন`);if(p.cm>0)L.push(`"${p.t}" লেখায় ${n(p.cm)}টি মন্তব্য এসেছে`)});
+if(S.fol>0)L.push(`আপনাকে ${n(S.fol)} জন অনুসরণ করছেন`);return L}
+function updBadge(){const b=$('nb');if(!b)return;const c=notifs().length;b.textContent=n(c);b.style.display=c?'grid':'none'}
+function openNotif(){const L=notifs();openOv(`<h2 style="font-size:18px;margin-bottom:6px">নোটিফিকেশন (${n(L.length)})</h2>`+(L.length?L.map(t=>`<div class="ni">${ic('bell')}<div>${t}</div></div>`).join(''):'<div class="mu" style="padding:12px 0">এখনো কোনো নতুন নোটিফিকেশন নেই</div>')+`<button class="btn l w" style="margin-top:12px" onclick="closeOv()">বন্ধ করুন</button>`)}
+function openSearch(){openOv(`<h2 style="font-size:18px;margin-bottom:10px">খুঁজুন</h2><input id="sq" placeholder="লেখকের নাম, লেখার নাম বা ধরন (গল্প, কবিতা...)" oninput="srch()"><div id="sres"></div><button class="btn l w" style="margin-top:8px" onclick="closeOv()">বন্ধ করুন</button>`);srch();setTimeout(()=>{const q=$('sq');if(q)q.focus()},50)}
+function srch(){const q=(($('sq')||{}).value||'').trim().toLowerCase();const r=$('sres');if(!r)return;
+if(!q){r.innerHTML='<div class="mu" style="padding:12px 0">লেখকের নাম, লেখার নাম বা ধরন লিখুন</div>';return}
+const L=S.posts.map((p,i)=>[p,i]).filter(([p])=>[p.t,p.a,p.c].some(x=>String(x||'').toLowerCase().includes(q)));
+r.innerHTML=L.length?L.map(([p,i])=>`<div class="sr" onclick="rd(${i})"><b>${p.t}</b><div class="mu">${p.a} · ${p.c}</div></div>`).join(''):'<div class="mu" style="padding:12px 0">কিছু পাওয়া যায়নি</div>'}
+function openPostEdit(i){const p=S.posts[i];if(!p||!S.user||p.a!==S.user.name)return;
+openOv(`<h2 style="font-size:18px;margin-bottom:10px">লেখা এডিট করুন</h2><input id="et" placeholder="শিরোনাম"><select id="ec">${['গল্প','কবিতা','উপন্যাস','প্রবন্ধ'].map(c=>`<option ${p.c===c?'selected':''}>${c}</option>`).join('')}</select><textarea id="eb"></textarea><button class="btn w" onclick="savePostEdit(${i})">সেভ করুন</button><button class="btn l w" style="margin-top:8px" onclick="closeOv()">বাতিল</button>`);
+$('et').value=p.t;$('eb').value=p.x}
+function openDash(){const me=S.user.name;const L=S.posts.map((p,i)=>[p,i]).filter(([p])=>p.a===me);
+const likes=L.reduce((s,[p,i])=>s+p.l+(S.liked[i]?1:0),0),cms=L.reduce((s,[p])=>s+p.cm,0);
+openOv(`<h2 style="font-size:18px;margin-bottom:8px">ড্যাশবোর্ড</h2><div class="st"><div><b>${n(S.fol||0)}</b><span>ফলোয়ার</span></div><div><b>${n(L.length)}</b><span>মোট লেখা</span></div><div><b>${n(likes)}</b><span>লাইক</span></div><div><b>${n(cms)}</b><span>কমেন্ট</span></div></div><h2 style="font-size:16px;margin-top:10px">আমার লেখাগুলো</h2>`+(L.length?L.map(([p,i])=>`<div class="ni" style="justify-content:space-between"><div><b>${p.t}</b><div class="mu">${p.c}</div></div><div class="mu">${n(p.l+(S.liked[i]?1:0))} লাইক</div></div>`).join(''):'<div class="mu" style="padding:12px 0">এখনো কোনো লেখা নেই</div>')+`<button class="btn l w" style="margin-top:12px" onclick="closeOv()">বন্ধ করুন</button>`)}
+function openProfEdit(){const u=S.user;openOv(`<h2 style="font-size:18px;margin-bottom:10px">প্রোফাইল এডিট</h2><div class="mu" style="margin-bottom:4px">নাম</div><input id="pn"><div class="mu" style="margin-bottom:4px">প্রতিষ্ঠান / বিবরণ</div><input id="po" placeholder="যেমন: বিশ্ববিদ্যালয়, সংস্থা"><button class="btn w" onclick="saveProf()">সেভ করুন</button><button class="btn l w" style="margin-top:8px" onclick="closeOv()">বাতিল</button>`);$('pn').value=u.name;$('po').value=u.org||''}
+function shr(i){const p=S.posts[i];if(!p)return;const txt=`${p.t} — ${p.a} (পাণ্ডুলিপি)`;const url=location.href;
+if(navigator.share){navigator.share({title:p.t,text:txt,url}).catch(()=>{});return}
+if(navigator.clipboard){navigator.clipboard.writeText(txt+' '+url).then(()=>toast('লিংক কপি হয়েছে'),()=>toast('কপি করা যায়নি'))}else toast('কপি করা যায়নি')}
+function setCv(v){const a=$('wt'),b=$('wb');if(a)S.dt=a.value;if(b)S.db=b.value;S.wcv=v;rn()}
+function pickImg(el){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.wimg=c.toDataURL('image/jpeg',0.8);setCv(-1)};im.src=r.result};r.readAsDataURL(f)}
+function rn(){const A=$('app');A.classList.toggle('dk',!!S.dark);const m=$('m'),y=m.scrollTop;m.innerHTML={home,pen:write,bag:shop,user:prof,gear:sets}[S.tab]();if(S.tab==='pen'){const a=$('wt'),b=$('wb');if(a)a.value=S.dt||'';if(b)b.value=S.db||''}nav();updBadge();m.scrollTop=y}
 rn();
 </script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -178,7 +207,7 @@ const auth=getAuth(app),db=getFirestore(app);let PP=null;
 S.posts=[];rn();
 const E=e=>{console.error(e);toast('সমস্যা: '+(e.code||e.message))};
 async function loadPosts(){try{const s=await getDocs(query(collection(db,'posts'),orderBy('createdAt','desc'),limit(40)));const me=S.user&&S.user.uid;S.liked={};
-S.posts=s.docs.map((d,i)=>{const x=d.data(),lb=x.likedBy||[];S.liked[i]=!!me&&lb.includes(me);return{id:d.id,au:x.authorId,t:x.title,a:x.authorName,c:x.category,l:lb.filter(u=>u!==me).length,cm:x.commentsCount||0,g:x.cover||0,v:0,x:x.body}});rn()}catch(e){E(e)}}
+S.posts=s.docs.map((d,i)=>{const x=d.data(),lb=x.likedBy||[];S.liked[i]=!!me&&lb.includes(me);return{id:d.id,au:x.authorId,t:x.title,a:x.authorName,c:x.category,l:lb.filter(u=>u!==me).length,cm:x.commentsCount||0,g:x.cover??-1,img:x.coverImg||null,v:0,x:x.body}});rn()}catch(e){E(e)}}
 async function loadFollows(){S.ff={};const s=await getDocs(query(collection(db,'follows'),where('f','==',S.user.uid)));s.forEach(d=>S.ff[d.data().n]=true)}
 onAuthStateChanged(auth,async u=>{try{
 if(u){const d=await getDoc(doc(db,'users',u.uid));let x=d.exists()?d.data():null;
@@ -195,11 +224,21 @@ try{await createUserWithEmailAndPassword(auth,em,pw)}catch(e){if(e.code==='auth/
 closeOv();toast('স্বাগতম')}catch(e){E(e)}};
 window.logout=async()=>{await signOut(auth);toast('লগআউট হয়েছে')};
 window.pub=async()=>{const t=$('wt').value.trim(),b=$('wb').value.trim();if(!t||!b){toast('শিরোনাম ও লেখা দিন');return}
-try{await addDoc(collection(db,'posts'),{authorId:S.user.uid,authorName:S.user.name,title:t,category:S.wcat,body:b,cover:S.wcv<0?0:S.wcv,likedBy:[],commentsCount:0,createdAt:serverTimestamp()});
-await updateDoc(doc(db,'users',S.user.uid),{postsCount:increment(1)});S.mine++;S.cat='সব';await loadPosts();toast('প্রকাশিত হয়েছে');goT('home')}catch(e){E(e)}};
+try{await addDoc(collection(db,'posts'),{authorId:S.user.uid,authorName:S.user.name,title:t,category:S.wcat,body:b,cover:S.wcv>=0?S.wcv:-1,coverImg:S.wcv===-1?(S.wimg||null):null,likedBy:[],commentsCount:0,createdAt:serverTimestamp()});
+await updateDoc(doc(db,'users',S.user.uid),{postsCount:increment(1)});S.mine++;S.cat='সব';S.dt='';S.db='';S.wcv=-2;S.wimg=null;await loadPosts();toast('প্রকাশিত হয়েছে');goT('home')}catch(e){E(e)}};
 window.like=async i=>{const p=S.posts[i];try{await updateDoc(doc(db,'posts',p.id),{likedBy:S.liked[i]?arrayRemove(S.user.uid):arrayUnion(S.user.uid)});S.liked[i]=!S.liked[i];rn()}catch(e){E(e)}};
 window.toggleF=async i=>{const p=S.posts[i];if(p.au===S.user.uid){toast('নিজেকে অনুসরণ করা যায় না');return}
 const id=S.user.uid+'_'+p.au,on=!S.ff[p.a];try{if(on)await setDoc(doc(db,'follows',id),{f:S.user.uid,t:p.au,n:p.a});else await deleteDoc(doc(db,'follows',id));
 await updateDoc(doc(db,'users',p.au),{followersCount:increment(on?1:-1)});S.ff[p.a]=on;toast(on?p.a+'-কে অনুসরণ করছেন':'অনুসরণ বাদ হয়েছে');rn()}catch(e){E(e)}};
+
+window.savePostEdit=async i=>{const p=S.posts[i];const t=$('et').value.trim(),b=$('eb').value.trim(),c=$('ec').value;
+if(!t||!b){toast('শিরোনাম ও লেখা দিন');return}
+try{if(p.id)await updateDoc(doc(db,'posts',p.id),{title:t,body:b,category:c});p.t=t;p.x=b;p.c=c;closeOv();rn();toast('লেখা আপডেট হয়েছে')}catch(e){E(e)}};
+window.saveProf=async()=>{const nm=$('pn').value.trim(),org=$('po').value.trim();if(!nm){toast('নাম লিখুন');return}
+const old=S.user.name;
+try{await updateDoc(doc(db,'users',S.user.uid),{name:nm,org});
+for(const p of S.posts.filter(p=>p.au===S.user.uid&&p.id))await updateDoc(doc(db,'posts',p.id),{authorName:nm});
+S.posts.forEach(p=>{if(p.a===old&&(p.au===S.user.uid||!p.au))p.a=nm});
+S.user.name=nm;S.user.org=org;closeOv();rn();toast('প্রোফাইল আপডেট হয়েছে')}catch(e){E(e)}};
 </script>
 </body></html>

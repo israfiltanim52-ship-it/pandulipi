@@ -114,8 +114,8 @@ function need(f){if(S.user)return f();S.pend=f;login()}
 function openOv(h){$('sh').innerHTML=h;$('ov').classList.add('show')}
 function closeOv(){$('ov').classList.remove('show')}
 function init(){return S.user?S.user.name.trim()[0]:'অ'}
-function verif(p){return p.v?`<svg viewBox="0 0 24 24" style="width:15px;height:15px;color:#C98A1A;vertical-align:-2px">${I.ok}</svg>`:''}
-function card(p,i){return `<div class="card"><div class="cv" style="background:${bgOf(p)}"><span class="tag">${p.c}</span><div class="big">${p.a[0]}</div></div>
+function verif(p){const mine=S.user&&p.au===S.user.uid;return (p.v||(mine&&(S.user.verified||S.fol>=100)))?`<svg viewBox="0 0 24 24" style="width:15px;height:15px;color:#C98A1A;vertical-align:-2px">${I.ok}</svg>`:''}
+function card(p,i){return `<div class="card"><div class="cv" style="background:${bgOf(p)}"><span class="tag">${p.c}${p.fo?' · শুধু ফলোয়ার':''}</span><div class="big">${p.a[0]}</div></div>
 <div class="pad"><div class="ttl">${p.t}</div><button class="au" onclick="viewP(${i})">${p.a}</button> ${verif(p)}
 <button class="au" style="color:var(--mu);font-weight:400;margin-left:6px" onclick="need(()=>toggleF(${i}))">${S.ff[p.a]?'অনুসরণ করছেন':'+ অনুসরণ'}</button>
 <div class="row"><button class="act ${S.liked[i]?'on':''}" onclick="need(()=>like(${i}))">${ic('heart')}${n(p.l+(S.liked[i]?1:0))}</button>
@@ -124,19 +124,20 @@ function card(p,i){return `<div class="card"><div class="cv" style="background:$
 <button class="act" onclick="shr(${i})">${ic('share')}</button><button class="btn sp" onclick="rd(${i})">পড়ুন</button></div></div></div>`}
 function like(i){S.liked[i]=!S.liked[i];rn()}
 function toggleF(i){const a=S.posts[i].a;S.ff[a]=!S.ff[a];toast(S.ff[a]?a+'-কে অনুসরণ করছেন':'অনুসরণ বাদ হয়েছে');rn()}
-function rd(i){const p=S.posts[i];openOv(`<div class="cv" style="background:${bgOf(p)};border-radius:14px;height:100px;margin-bottom:12px"><span class="tag">${p.c}</span></div><div class="ttl" style="font-size:22px">${p.t}</div><div class="mu" style="margin-bottom:10px">${p.a}</div><p style="line-height:1.9;margin-bottom:16px">${p.x}</p><button class="btn l w" onclick="closeOv()">বন্ধ করুন</button>`)}
+function rd(i){const p=S.posts[i];if(!p)return;if(!canSee(p)){openOv(`<div class="cv" style="background:${bgOf(p)};border-radius:14px;height:100px;margin-bottom:12px"></div><div class="ttl" style="font-size:22px">${p.t}</div><div class="mu" style="margin-bottom:10px">${p.a}</div><p class="mu" style="line-height:1.8;margin-bottom:16px">এই লেখাটি শুধু ফলোয়ারদের জন্য। লেখককে অনুসরণ করলে পড়তে পারবেন।</p><button class="btn w" onclick="closeOv();need(()=>toggleF(${i}))">অনুসরণ করুন</button><button class="btn l w" style="margin-top:8px" onclick="closeOv()">বন্ধ করুন</button>`);return}
+addHist(i);openOv(`<div class="cv" style="background:${bgOf(p)};border-radius:14px;height:100px;margin-bottom:12px"><span class="tag">${p.c}</span></div><div class="ttl" style="font-size:22px">${p.t}</div><div class="mu" style="margin-bottom:10px">${p.a}</div><p style="line-height:1.9;margin-bottom:16px">${p.x}</p><button class="btn l w" onclick="closeOv()">বন্ধ করুন</button>`)}
 function viewP(i){const p=S.posts[i];openOv(`<div class="pcv" style="background:${bgOf(p)}"></div><div class="av pav">${p.a[0]}</div><div style="text-align:center;font-weight:700;font-size:19px;margin-top:6px">${p.a} ${verif(p)}</div><div class="mu" style="text-align:center">লেখক</div>
 <div class="row" style="margin:14px 0"><button class="btn sp" style="flex:1" onclick="closeOv();need(()=>toggleF(${i}))">${S.ff[p.a]?'অনুসরণ করছেন':'অনুসরণ করুন'}</button><button class="btn l" style="flex:1" onclick="need(()=>toast('বন্ধুত্বের অনুরোধ পাঠানো হয়েছে'))">বন্ধু যোগ করুন</button></div>
 <p class="mu" style="text-align:center;margin-bottom:12px">অন্যের প্রোফাইলে Edit Profile ও Dashboard দেখা যায় না</p><button class="btn l w" onclick="closeOv()">বন্ধ করুন</button>`)}
-function home(){const L=S.posts.map((p,i)=>[p,i]).filter(([p])=>S.cat==='সব'||p.c===S.cat);
-return `<div class="card comp" onclick="need(()=>goT('pen'))"><div class="av">${init()}</div>মনে কী লেখা আছে</div>
+function home(){const L=S.posts.map((p,i)=>[p,i]).filter(([p])=>S.cat==='সব'||p.c===S.cat);if(S.fol>=100&&S.user)L.sort((a,b)=>(b[0].au===S.user.uid)-(a[0].au===S.user.uid));
+return (S.fol>=100&&S.user?`<div class="card comp" onclick="openChat()"><div class="av">${ic('cm')}</div>লাইভ আড্ডায় যোগ দিন</div><div class="card comp" onclick="openBook()"><div class="av">${ic('bag')}</div>বই দোকানে তুলুন</div>`:'')+`<div class="card comp" onclick="need(()=>goT('pen'))"><div class="av">${init()}</div>মনে কী লেখা আছে</div>
 <div class="chips">${['সব','গল্প','কবিতা','উপন্যাস','প্রবন্ধ'].map(c=>`<button class="chip ${S.cat===c?'on':''}" onclick="S.cat='${c}';rn()">${c}</button>`).join('')}</div>`+(L.length?L.map(([p,i])=>card(p,i)).join(''):'<div class="empty">এই ক্যাটাগরিতে এখনো কোনো লেখা নেই</div>')}
 function write(){return `<h2>নতুন লেখা</h2><input id="wt" placeholder="শিরোনাম">
 <select id="wc" onchange="S.wcat=this.value">${['গল্প','কবিতা','উপন্যাস','প্রবন্ধ'].map(c=>`<option ${S.wcat===c?'selected':''}>${c}</option>`).join('')}</select>
 <textarea id="wb" placeholder="এখানে লেখা শুরু করুন..."></textarea>
 <div class="mu" style="margin-bottom:6px">কভার ছবি (ঐচ্ছিক) — না চাইলে ছবি ছাড়াই প্রকাশ হবে</div>
 <div class="cvp"><div class="${S.wcv===-2?'on':''}" style="background:#eadfce;color:#5C3A21" onclick="setCv(-2)">ছবি ছাড়া</div><div class="${S.wcv===-1?'on':''}" style="background:${S.wimg?`url('${S.wimg}') center/cover`:'var(--p)'}" onclick="$('wf').click()">আমার ছবি</div>${G.map((g,i)=>`<div class="${S.wcv===i?'on':''}" style="background:${g}" onclick="setCv(${i})">${CVN[i]}</div>`).join('')}</div><input type="file" id="wf" accept="image/*" hidden onchange="pickImg(this)">
-<button class="btn w" onclick="need(pub)">প্রকাশ করুন</button>`}
+${S.fol>=100?'<label class="mu" style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="wfo" style="width:auto;margin:0"> শুধু ফলোয়ারদের জন্য (বিশেষ সুবিধা)</label>':''}<button class="btn w" onclick="need(pub)">প্রকাশ করুন</button>`}
 function pub(){const t=$('wt').value.trim(),b=$('wb').value.trim();if(!t||!b){toast('শিরোনাম ও লেখা দিন');return}
 S.posts.unshift({t,a:S.user.name,c:S.wcat,l:0,cm:0,g:S.wcv>=0?S.wcv:-1,img:S.wcv===-1?S.wimg:null,v:0,x:b});S.mine=(S.mine||0)+1;S.cat='সব';S.dt='';S.db='';S.wcv=-2;S.wimg=null;toast('প্রকাশিত হয়েছে');goT('home')}
 I.mug='<path d="M5 8h11v8a4 4 0 01-4 4H9a4 4 0 01-4-4zM16 10h2a2 2 0 010 5h-2"/>';I.tee='<path d="M8 4l-5 3 2 4 3-1v10h8V10l3 1 2-4-5-3a4 4 0 01-8 0z"/>';
@@ -145,7 +146,7 @@ function shop(){return `<div style="display:flex;align-items:center;margin-botto
 <input placeholder="বই, লেখক বা জিনিস খুঁজুন" value="${S.q||''}" oninput="S.q=this.value;$('sg').innerHTML=sgrid()">
 <div class="seg"><button class="${(S.st||'b')==='b'?'on':''}" onclick="S.st='b';rn()">লেখকদের বই</button><button class="${S.st==='o'?'on':''}" onclick="S.st='o';rn()">কলম, খাতা ও আরও</button></div>
 <div class="grid" id="sg">${sgrid()}</div>`}
-function sgrid(){const q=(S.q||'').trim(),t=S.st||'b';const L=PR.filter(p=>p[3]===t&&(!q||(p[0]+(t==='b'?p[4]:'')).includes(q)));return L.length?L.map(([a,b,g,k,x])=>`<div class="card pr"><div class="im" style="background:${G[g]}">${ic(k==='b'?'bk':x)}</div><div class="pad"><b>${a}</b>${k==='b'?`<div class="mu">${x}</div>`:''}<div class="pc">${b}</div><button class="btn" onclick="need(()=>{S.cart++;toast('কার্টে যোগ হয়েছে');rn()})">কার্টে যোগ</button></div></div>`).join(''):'<div class="empty" style="grid-column:1/-1;padding:30px">কিছু পাওয়া যায়নি</div>'}
+function sgrid(){const q=(S.q||'').trim(),t=S.st||'b';const L=ALLP().filter(p=>p[3]===t&&(!q||(p[0]+(t==='b'?p[4]:'')).includes(q)));return L.length?L.map(([a,b,g,k,x])=>`<div class="card pr"><div class="im" style="background:${G[g]}">${ic(k==='b'?'bk':x)}</div><div class="pad"><b>${a}</b>${k==='b'?`<div class="mu">${x}</div>`:''}<div class="pc">${b}</div><button class="btn" onclick="need(()=>{S.cart++;toast('কার্টে যোগ হয়েছে');rn()})">কার্টে যোগ</button></div></div>`).join(''):'<div class="empty" style="grid-column:1/-1;padding:30px">কিছু পাওয়া যায়নি</div>'}
 const BEN=[['আ','লেখক ব্যাজ','নামের পাশে বিশেষ ব্যাজ'],['aw','সংবর্ধনা সনদপত্র','পাণ্ডুলিপি অফিশিয়াল থেকে ডিজিটাল সনদ'],['home','হোম পেজে বিশেষ স্থান','আপনার লেখা উপরের দিকে দেখা যাবে'],['lock','শুধু ফলোয়ারদের লেখা','বিশেষ লেখা শুধু অনুসারীদের জন্য'],['user','লাইভ আড্ডা','পাঠকদের সাথে সরাসরি কথা বলা'],['bag','দোকানে বই তোলা','নিজের বই বিক্রির সুযোগ']];
 function prof(){if(!S.user)return `<div class="empty">${ic('user').replace('<svg','<svg style="width:46px;height:46px"')}<p style="margin:12px 0 18px">প্রোফাইল দেখতে লগইন করুন</p><button class="btn" onclick="login()">লগইন করুন</button></div>`;
 const u=S.user,f=S.fol,pc=Math.min(100,f);
@@ -156,13 +157,14 @@ return `<div class="pcv" style="background:${G[0]}"><span class="cam" style="pos
 <div class="st"><div><b>${n(f)}</b><span>ফলোয়ার</span></div><div><b>${n(S.mine||0)}</b><span>${u.role==='প্রকাশনী'?'প্রকাশিত বই':'লেখা'}</span></div></div>
 <div class="row" style="margin:0 0 10px"><button class="btn" style="flex:1" onclick="openDash()">Dashboard</button><button class="btn l" style="flex:1" onclick="openProfEdit()">Edit Profile</button></div>
 <h2 style="margin-top:6px;font-size:17px">আমার লেখা</h2>${S.posts.map((p,i)=>p.a===u.name?`<div class="card pad" style="cursor:pointer" onclick="openPostEdit(${i})"><b>${p.t}</b><div class="mu">${p.c} · এডিট করতে ট্যাপ করুন</div></div>`:'').join('')||'<div class="mu" style="margin-bottom:14px">এখনো কোনো লেখা নেই</div>'}
-<h2 style="font-size:17px">পড়ার তালিকা</h2>${S.posts.map((p,i)=>S.saved[i]?`<div class="card pad"><b>${p.t}</b><div class="mu">${p.a}</div></div>`:'').join('')||'<div class="mu">সেভ করা কোনো লেখা নেই</div>'}`}
+<h2 style="font-size:17px">পড়ার তালিকা</h2>${S.priv&&S.priv.hideSaved?'<div class="mu">পড়ার তালিকা গোপন রাখা আছে</div>':(S.posts.map((p,i)=>S.saved[i]?`<div class="card pad" style="cursor:pointer" onclick="rd(${i})"><b>${p.t}</b><div class="mu">${p.a}</div></div>`:'').join('')||'<div class="mu">সেভ করা কোনো লেখা নেই</div>')}`}
 function perks(){need(()=>{const f=S.fol,pc=Math.min(100,f);openOv(`<b style="font-size:18px">${f>=100?'অভিনন্দন! ১০০ ফলোয়ার পূর্ণ':'১০০ ফলোয়ারের সুবিধা'}</b><div class="bar"><i style="width:${pc}%"></i></div><div class="mu">${n(pc)} / ${n(100)} ফলোয়ার</div><div style="margin:8px 0 12px">${BEN.map(([k,a,b])=>`<div class="bn ${f>=100?'ok':''}">${ic(k==='আ'?'ok':k)}<div><b>${a}</b><div class="mu">${b}</div></div></div>`).join('')}</div>${f>=100?'<button class="btn w" onclick="cert()">সংবর্ধনা সনদ দেখুন</button>':'<button class="btn l w" onclick="S.fol=Math.min(100,S.fol+25);rn();perks()">ডেমো: ফলোয়ার ২৫ বাড়ান</button>'}<button class="btn l w" style="margin-top:8px" onclick="closeOv()">বন্ধ করুন</button>`)})}
 function cert(){openOv(`<div class="cert"><div class="lg">পাণ্ডুলিপি<i>.</i></div><h3>সংবর্ধনা সনদপত্র</h3><p>এই মর্মে প্রত্যয়ন করা হচ্ছে যে</p><div class="nm">${S.user.name}</div><p>তাঁর লেখার প্রতি ১০০ জন পাঠকের ভালোবাসা অর্জনের জন্য<br>পাণ্ডুলিপি পরিবারের পক্ষ থেকে আন্তরিক অভিনন্দন।</p><p style="margin-top:14px;font-size:12px;color:#8a8178">পাণ্ডুলিপি অফিশিয়াল</p></div><button class="btn l w" style="margin-top:14px" onclick="closeOv()">বন্ধ করুন</button>`)}
 function tg(k){S[k]=!S[k];if(k==='dark')S.dark=S[k]?1:0;rn()}
-function sets(){const r=(l,k)=>`<div class="set" onclick="tg('${k}')">${l}<span class="tg ${S[k]?'on':''}"></span></div>`,l=t=>`<div class="set" onclick="toast('${t} — ডেমোতে নেই')">${t}</div>`;
-return `<h2>সেটিংস</h2><div class="card">${r('নোটিফিকেশন','nt')}${r('ডার্ক মোড','dark')}<div class="set" onclick="perks()">১০০ ফলোয়ারের সুবিধা</div>${l('প্রাইভেসি')}${l('আমার পড়ার ইতিহাস')}${l('আমি যাদের ফলো করি')}${l('ভেরিফাইয়ের জন্য আবেদন')}${l('ভূমিকা পরিবর্তন')}${l('সাহায্য')}${l('অ্যাকাউন্ট মুছুন')}
-<div class="set" style="color:#c62828;border:0" onclick="logout()">লগআউট</div></div>`}
+function sets(){const r=(l,k)=>`<div class="set" onclick="tg('${k}')">${l}<span class="tg ${S[k]?'on':''}"></span></div>`;
+const a=(l,f)=>`<div class="set" onclick="${f}">${l}</div>`;
+const adm=S.user&&S.user.isAdmin?a('অ্যাডমিন: ভেরিফাই আবেদন','need(openAdmin)'):'';
+return `<h2>সেটিংস</h2><div class="card">${r('নোটিফিকেশন','nt')}${r('ডার্ক মোড','dark')}${a('১০০ ফলোয়ারের সুবিধা','perks()')}${a('প্রাইভেসি','need(openPriv)')}${a('আমার ইতিহাস','openHist()')}${a('আমি যাদের ফলো করি','need(openFollowing)')}${a('ভেরিফাইয়ের জন্য আবেদন','need(openVerify)')}${a('ভূমিকা পরিবর্তন','need(openRole)')}${a('সাহায্য','openHelp()')}<div class="set">অ্যাপ নির্মাতা: পাণ্ডুলিপি টিম</div>${adm}${a('অ্যাকাউন্ট মুছুন','need(openDel)')}<div class="set" style="color:#c62828;border:0" onclick="logout()">লগআউট</div></div>`}
 function login(){const pb=S.role==='প্রকাশনী';openOv(`<div class="logo" style="text-align:center;font-size:18px;margin-bottom:14px">পাণ্ডুলিপি<i>.</i></div>
 <input id="ln" placeholder="পুরো নাম"><input id="le" placeholder="ইমেইল / ফোন নাম্বার"><input id="lp" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
 <div class="mu" style="margin-bottom:6px">আপনি কে</div><div class="seg">${['পাঠক','লেখক','প্রকাশনী'].map(r=>`<button class="${S.role===r?'on':''}" onclick="S.role='${r}';login()">${r}</button>`).join('')}</div>
@@ -196,25 +198,52 @@ if(navigator.share){navigator.share({title:p.t,text:txt,url}).catch(()=>{});retu
 if(navigator.clipboard){navigator.clipboard.writeText(txt+' '+url).then(()=>toast('লিংক কপি হয়েছে'),()=>toast('কপি করা যায়নি'))}else toast('কপি করা যায়নি')}
 function setCv(v){const a=$('wt'),b=$('wb');if(a)S.dt=a.value;if(b)S.db=b.value;S.wcv=v;rn()}
 function pickImg(el){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.wimg=c.toDataURL('image/jpeg',0.8);setCv(-1)};im.src=r.result};r.readAsDataURL(f)}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function bgOf(p){return p.img?`url("${p.img}") center/cover no-repeat`:(p.g>=0&&G[p.g]?G[p.g]:DEF)}
+function canSee(p){return !p.fo||(!!S.user&&(p.au===S.user.uid||!!S.ff[p.a]))}
+function ALLP(){return PR.concat((S.books||[]).map(x=>[x.t,x.p,x.g,'b',x.a]))}
+function histKey(){return 'pnd_h_'+(S.user?S.user.uid:'guest')}
+function addHist(i){const p=S.posts[i];if(!p)return;try{let h=JSON.parse(localStorage.getItem(histKey())||'[]');h=h.filter(x=>!(x.t===p.t&&x.a===p.a));h.unshift({t:p.t,a:p.a,c:p.c});localStorage.setItem(histKey(),JSON.stringify(h.slice(0,100)))}catch(e){}}
+function openHist(){const h=JSON.parse(localStorage.getItem(histKey())||'[]');
+openOv(`<h2 style="font-size:18px;margin-bottom:8px">আমার ইতিহাস</h2>`+((S.priv&&S.priv.hideHistory)?'<div class="mu" style="padding:12px 0">ইতিহাস গোপন রাখা আছে</div>':(h.length?h.map((x,k)=>`<div class="sr" onclick="rdH(${k})"><b>${esc(x.t)}</b><div class="mu">${esc(x.a)} · ${esc(x.c)}</div></div>`).join(''):'<div class="mu" style="padding:12px 0">এখনো কোনো লেখা পড়েননি</div>'))+`<button class="btn l w" style="margin-top:12px" onclick="closeOv()">বন্ধ করুন</button>`)}
+function rdH(k){const h=JSON.parse(localStorage.getItem(histKey())||'[]');const x=h[k];if(!x)return;const i=S.posts.findIndex(p=>p.t===x.t&&p.a===x.a);if(i<0){toast('লেখাটি এখন পাওয়া যাচ্ছে না');return}rd(i)}
+let _fl=[];
+function openFollowing(){_fl=Object.keys(S.ff||{}).filter(k=>S.ff[k]);
+openOv(`<h2 style="font-size:18px;margin-bottom:8px">আমি যাদের ফলো করি (${n(_fl.length)})</h2>`+(_fl.length?_fl.map((nm,k)=>`<div class="ni" style="justify-content:space-between;align-items:center"><b>${esc(nm)}</b><button class="btn l" onclick="unfollowIdx(${k})">আনফলো</button></div>`).join(''):'<div class="mu" style="padding:12px 0">আপনি এখনো কাউকে ফলো করেননি</div>')+`<button class="btn l w" style="margin-top:12px" onclick="closeOv()">বন্ধ করুন</button>`)}
+function unfollowIdx(k){const nm=_fl[k];if(nm)window.unfollowName(nm)}
+function openPriv(){const v=S.priv||{};const t=(k,l)=>`<div class="set" onclick="pTog('${k}')">${l}<span class="tg ${v[k]?'on':''}"></span></div>`;
+openOv(`<h2 style="font-size:18px;margin-bottom:8px">প্রাইভেসি</h2><div class="card">${t('hideSaved','পড়ার তালিকা গোপন রাখুন')}${t('hideHistory','পড়ার ইতিহাস গোপন রাখুন')}</div><button class="btn l w" onclick="closeOv()">বন্ধ করুন</button>`)}
+function pTog(k){const v=!(S.priv&&S.priv[k]);window.setPriv(k,v);openPriv()}
+function openRole(){const cur=S.user?S.user.role:'';
+openOv(`<h2 style="font-size:18px;margin-bottom:8px">ভূমিকা পরিবর্তন</h2><div class="mu" style="margin-bottom:10px">বর্তমান ভূমিকা: ${esc(cur)}</div>`+['পাঠক','লেখক','প্রকাশনী'].map(r=>`<button class="btn ${r===cur?'':'l'} w" style="margin-bottom:8px" onclick="setRole('${r}')">${r}</button>`).join('')+`<button class="btn l w" onclick="closeOv()">বন্ধ করুন</button>`)}
+function openVerify(){const st=S.user.verifyStatus;
+if(S.user.verified){openOv(`<h2 style="font-size:18px">ভেরিফায়েড</h2><div class="mu" style="margin:10px 0">আপনার অ্যাকাউন্ট ভেরিফায়েড।</div><button class="btn l w" onclick="closeOv()">বন্ধ করুন</button>`);return}
+if(st==='pending'){openOv(`<h2 style="font-size:18px">আবেদন অপেক্ষমাণ</h2><div class="mu" style="margin:10px 0">আপনার আবেদন অ্যাডমিন দেখছেন।</div><button class="btn l w" onclick="closeOv()">বন্ধ করুন</button>`);return}
+openOv(`<h2 style="font-size:18px;margin-bottom:8px">ভেরিফিকেশনের আবেদন</h2>${st==='rejected'?'<div class="mu" style="margin-bottom:8px">আগের আবেদনটি প্রত্যাখ্যাত হয়েছিল, আবার আবেদন করতে পারেন।</div>':''}<textarea id="vr" placeholder="কেন ভেরিফাই হতে চান, আপনার লেখালেখি সম্পর্কে লিখুন (কমপক্ষে ১০ অক্ষর)"></textarea><button class="btn w" onclick="submitVerify()">আবেদন পাঠান</button><button class="btn l w" style="margin-top:8px" onclick="closeOv()">বাতিল</button>`)}
+function openDel(){openOv(`<h2 style="font-size:18px;color:#c62828">অ্যাকাউন্ট মুছুন</h2><p class="mu" style="margin:10px 0;line-height:1.7">আপনার প্রোফাইল তথ্য মুছে যাবে। এটি আর ফেরত আনা যাবে না।</p><button class="btn w" style="background:#c62828" onclick="delAcc()">হ্যাঁ, মুছে দিন</button><button class="btn l w" style="margin-top:8px" onclick="closeOv()">বাতিল</button>`)}
+function openHelp(){openOv(`<h2 style="font-size:18px;margin-bottom:8px">সাহায্য</h2><p style="line-height:1.8;font-size:14px">লেখা লিখতে নিচের "লেখা" ট্যাবে যান। লেখা পড়তে কার্ডে "পড়ুন" চাপুন। কাউকে ভালো লাগলে তাঁকে অনুসরণ করুন। পরে পড়ার জন্য বুকমার্ক চাপুন, সেই লেখা প্রোফাইলের "পড়ার তালিকা" থেকে খোলা যাবে। ১০০ ফলোয়ার হলে বিশেষ সুবিধা পাবেন। ভেরিফাই হতে চাইলে সেটিংস থেকে আবেদন করুন।</p><button class="btn l w" style="margin-top:12px" onclick="closeOv()">বন্ধ করুন</button>`)}
+function openBook(){if(!S.user||S.fol<100){toast('১০০ ফলোয়ার হলে বই তুলতে পারবেন');return}
+openOv(`<h2 style="font-size:18px;margin-bottom:10px">বই দোকানে তুলুন</h2><input id="bt" placeholder="বইয়ের নাম"><input id="bp" placeholder="দাম (টাকায়), যেমন 250" inputmode="numeric"><select id="bg">${CVN.map((c,i)=>`<option value="${i}">${c}</option>`).join('')}</select><button class="btn w" onclick="addBook()">তুলুন</button><button class="btn l w" style="margin-top:8px" onclick="closeOv()">বাতিল</button>`)}
 function rn(){const A=$('app');A.classList.toggle('dk',!!S.dark);const m=$('m'),y=m.scrollTop;m.innerHTML={home,pen:write,bag:shop,user:prof,gear:sets}[S.tab]();if(S.tab==='pen'){const a=$('wt'),b=$('wb');if(a)a.value=S.dt||'';if(b)b.value=S.db||''}nav();updBadge();m.scrollTop=y}
 rn();
 </script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,signOut,deleteUser} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,setDoc,getDoc,collection,addDoc,getDocs,query,where,orderBy,limit,serverTimestamp,updateDoc,increment,deleteDoc,arrayUnion,arrayRemove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyDNhAZ0QmyGmCEbhUn1yxoLl4kZWiVt74o",authDomain:"pandulipi-7af38.firebaseapp.com",projectId:"pandulipi-7af38",storageBucket:"pandulipi-7af38.firebasestorage.app",messagingSenderId:"841485197621",appId:"1:841485197621:web:2ddc6ef55a4b26b2db6c7c"});
 const auth=getAuth(app),db=getFirestore(app);let PP=null;
 S.posts=[];rn();
 const E=e=>{console.error(e);toast('সমস্যা: '+(e.code||e.message))};
 async function loadPosts(){try{const s=await getDocs(query(collection(db,'posts'),orderBy('createdAt','desc'),limit(40)));const me=S.user&&S.user.uid;S.liked={};
-S.posts=s.docs.map((d,i)=>{const x=d.data(),lb=x.likedBy||[];S.liked[i]=!!me&&lb.includes(me);return{id:d.id,au:x.authorId,t:x.title,a:x.authorName,c:x.category,l:lb.filter(u=>u!==me).length,cm:x.commentsCount||0,g:x.cover??-1,img:x.coverImg||null,v:0,x:x.body}});rn()}catch(e){E(e)}}
-async function loadFollows(){S.ff={};const s=await getDocs(query(collection(db,'follows'),where('f','==',S.user.uid)));s.forEach(d=>S.ff[d.data().n]=true)}
+S.posts=s.docs.map((d,i)=>{const x=d.data(),lb=x.likedBy||[];S.liked[i]=!!me&&lb.includes(me);return{id:d.id,au:x.authorId,t:x.title,a:x.authorName,c:x.category,l:lb.filter(u=>u!==me).length,cm:x.commentsCount||0,g:x.cover??-1,img:x.coverImg||null,v:x.authorBadge?1:0,fo:!!x.followersOnly,x:x.body}});rn()}catch(e){E(e)}}
+async function loadFollows(){S.ff={};S.ffu={};const s=await getDocs(query(collection(db,'follows'),where('f','==',S.user.uid)));s.forEach(d=>{S.ff[d.data().n]=true;S.ffu[d.data().n]=d.data().t})}
+async function loadBooks(){try{const s=await getDocs(query(collection(db,'books'),orderBy('createdAt','desc'),limit(60)));S.books=s.docs.map(d=>{const x=d.data();return{t:x.t,p:x.p,g:x.g??0,a:x.a}})}catch(e){S.books=S.books||[]}}
 onAuthStateChanged(auth,async u=>{try{
 if(u){const d=await getDoc(doc(db,'users',u.uid));let x=d.exists()?d.data():null;
 if(!x){x={name:(PP&&PP.name)||u.displayName||'নামহীন',role:PP?PP.role:S.role,org:PP?PP.org:'',followersCount:0,postsCount:0};await setDoc(doc(db,'users',u.uid),{...x,createdAt:serverTimestamp()})}
-S.user={uid:u.uid,name:x.name,role:x.role,org:x.org||''};S.fol=x.followersCount||0;S.mine=x.postsCount||0;await loadFollows()}
+S.user={uid:u.uid,name:x.name,role:x.role,org:x.org||'',verified:!!x.verified,verifyStatus:x.verifyStatus||'',isAdmin:!!x.isAdmin};S.priv=x.privacy||{};S.fol=x.followersCount||0;S.mine=x.postsCount||0;await loadFollows()}
 else{S.user=null;S.fol=0;S.mine=0;S.ff={}}
-await loadPosts();const f=S.pend;S.pend=null;if(S.user&&f)f()}catch(e){E(e)}});
+await loadPosts();await loadBooks();const f=S.pend;S.pend=null;if(S.user&&f)f()}catch(e){E(e)}});
 window.doLogin=async g=>{try{
 if(g){PP=null;await signInWithPopup(auth,new GoogleAuthProvider())}
 else{const nm=$('ln').value.trim(),em=$('le').value.trim(),pw=$('lp').value;
@@ -224,7 +253,7 @@ try{await createUserWithEmailAndPassword(auth,em,pw)}catch(e){if(e.code==='auth/
 closeOv();toast('স্বাগতম')}catch(e){E(e)}};
 window.logout=async()=>{await signOut(auth);toast('লগআউট হয়েছে')};
 window.pub=async()=>{const t=$('wt').value.trim(),b=$('wb').value.trim();if(!t||!b){toast('শিরোনাম ও লেখা দিন');return}
-try{await addDoc(collection(db,'posts'),{authorId:S.user.uid,authorName:S.user.name,title:t,category:S.wcat,body:b,cover:S.wcv>=0?S.wcv:-1,coverImg:S.wcv===-1?(S.wimg||null):null,likedBy:[],commentsCount:0,createdAt:serverTimestamp()});
+try{await addDoc(collection(db,'posts'),{authorId:S.user.uid,authorName:S.user.name,title:t,category:S.wcat,body:b,followersOnly:!!($('wfo')&&$('wfo').checked),authorBadge:!!(S.user.verified||S.fol>=100),cover:S.wcv>=0?S.wcv:-1,coverImg:S.wcv===-1?(S.wimg||null):null,likedBy:[],commentsCount:0,createdAt:serverTimestamp()});
 await updateDoc(doc(db,'users',S.user.uid),{postsCount:increment(1)});S.mine++;S.cat='সব';S.dt='';S.db='';S.wcv=-2;S.wimg=null;await loadPosts();toast('প্রকাশিত হয়েছে');goT('home')}catch(e){E(e)}};
 window.like=async i=>{const p=S.posts[i];try{await updateDoc(doc(db,'posts',p.id),{likedBy:S.liked[i]?arrayRemove(S.user.uid):arrayUnion(S.user.uid)});S.liked[i]=!S.liked[i];rn()}catch(e){E(e)}};
 window.toggleF=async i=>{const p=S.posts[i];if(p.au===S.user.uid){toast('নিজেকে অনুসরণ করা যায় না');return}
@@ -240,5 +269,37 @@ try{await updateDoc(doc(db,'users',S.user.uid),{name:nm,org});
 for(const p of S.posts.filter(p=>p.au===S.user.uid&&p.id))await updateDoc(doc(db,'posts',p.id),{authorName:nm});
 S.posts.forEach(p=>{if(p.a===old&&(p.au===S.user.uid||!p.au))p.a=nm});
 S.user.name=nm;S.user.org=org;closeOv();rn();toast('প্রোফাইল আপডেট হয়েছে')}catch(e){E(e)}};
+
+window.savePostEdit=async i=>{const p=S.posts[i];const t=$('et').value.trim(),b=$('eb').value.trim(),c=$('ec').value;
+if(!t||!b){toast('শিরোনাম ও লেখা দিন');return}
+try{if(p.id)await updateDoc(doc(db,'posts',p.id),{title:t,body:b,category:c});p.t=t;p.x=b;p.c=c;closeOv();rn();toast('লেখা আপডেট হয়েছে')}catch(e){E(e)}};
+window.saveProf=async()=>{const nm=$('pn').value.trim(),org=$('po').value.trim();if(!nm){toast('নাম লিখুন');return}
+const old=S.user.name;
+try{await updateDoc(doc(db,'users',S.user.uid),{name:nm,org});
+for(const p of S.posts.filter(p=>p.au===S.user.uid&&p.id))await updateDoc(doc(db,'posts',p.id),{authorName:nm});
+S.posts.forEach(p=>{if(p.a===old&&(p.au===S.user.uid||!p.au))p.a=nm});
+S.user.name=nm;S.user.org=org;closeOv();rn();toast('প্রোফাইল আপডেট হয়েছে')}catch(e){E(e)}};
+window.setPriv=async(k,v)=>{S.priv=S.priv||{};S.priv[k]=v;try{if(S.user)await updateDoc(doc(db,'users',S.user.uid),{privacy:S.priv})}catch(e){E(e)}rn()};
+window.setRole=async r=>{try{await updateDoc(doc(db,'users',S.user.uid),{role:r});S.user.role=r;closeOv();rn();toast('ভূমিকা: '+r)}catch(e){E(e)}};
+window.unfollowName=async nm=>{const uid=S.ffu[nm];if(!uid||!S.user)return;
+try{await deleteDoc(doc(db,'follows',S.user.uid+'_'+uid));await updateDoc(doc(db,'users',uid),{followersCount:increment(-1)});S.ff[nm]=false;delete S.ffu[nm];toast('অনুসরণ বাদ হয়েছে');openFollowing()}catch(e){E(e)}};
+window.submitVerify=async()=>{const r=($('vr').value||'').trim();if(r.length<10){toast('কারণ কমপক্ষে ১০ অক্ষরে লিখুন');return}
+try{await addDoc(collection(db,'verifyRequests'),{uid:S.user.uid,name:S.user.name,reason:r,status:'pending',createdAt:serverTimestamp()});await updateDoc(doc(db,'users',S.user.uid),{verifyStatus:'pending'});S.user.verifyStatus='pending';closeOv();toast('আবেদন পাঠানো হয়েছে')}catch(e){E(e)}};
+window.openAdmin=async()=>{if(!S.user||!S.user.isAdmin){toast('শুধু অ্যাডমিন দেখতে পারবেন');return}
+try{const s=await getDocs(query(collection(db,'verifyRequests'),where('status','==','pending'),limit(50)));
+const L=s.docs.map(d=>({id:d.id,...d.data()}));
+openOv(`<h2 style="font-size:18px;margin-bottom:8px">ভেরিফাই আবেদন (${L.length})</h2>`+(L.length?L.map(r=>`<div class="ni" style="justify-content:space-between;flex-wrap:wrap"><div><b>${esc(r.name)}</b><div class="mu">${esc(r.reason)}</div></div><div style="margin-top:6px"><button class="btn" onclick="decideVerify('${r.id}','${r.uid}',true)">অনুমোদন</button> <button class="btn l" onclick="decideVerify('${r.id}','${r.uid}',false)">প্রত্যাখ্যান</button></div></div>`).join(''):'<div class="mu" style="padding:12px 0">কোনো আবেদন নেই</div>')+`<button class="btn l w" style="margin-top:12px" onclick="closeOv()">বন্ধ করুন</button>`)}catch(e){E(e)}};
+window.decideVerify=async(id,uid,ok)=>{try{await updateDoc(doc(db,'verifyRequests',id),{status:ok?'approved':'rejected'});await updateDoc(doc(db,'users',uid),{verified:ok,verifyStatus:ok?'approved':'rejected'});toast(ok?'অনুমোদন দেওয়া হয়েছে':'প্রত্যাখ্যান করা হয়েছে');window.openAdmin()}catch(e){E(e)}};
+window.delAcc=async()=>{try{const u=auth.currentUser;if(!u){toast('আগে লগইন করুন');return}
+await deleteDoc(doc(db,'users',u.uid));await deleteUser(u);closeOv();toast('অ্যাকাউন্ট মুছে ফেলা হয়েছে')}catch(e){if(e.code==='auth/requires-recent-login'){toast('আবার লগইন করে চেষ্টা করুন');await signOut(auth)}else E(e)}};
+window.addBook=async()=>{const t=($('bt').value||'').trim(),p=($('bp').value||'').trim(),g=+$('bg').value;if(!t||!p){toast('নাম ও দাম দিন');return}
+try{await addDoc(collection(db,'books'),{t,p:'৳ '+p,g,a:S.user.name,authorId:S.user.uid,createdAt:serverTimestamp()});closeOv();await loadBooks();rn();toast('বই দোকানে তোলা হয়েছে');goT('bag')}catch(e){E(e)}};
+window.openChat=async()=>{if(!S.user||S.fol<100){toast('১০০ ফলোয়ার হলে লাইভ আড্ডায় যোগ দিতে পারবেন');return}
+openOv(`<h2 style="font-size:18px;margin-bottom:8px">লাইভ আড্ডা</h2><div id="chl" style="max-height:320px;overflow-y:auto;margin-bottom:8px"></div><input id="cin" placeholder="কিছু লিখুন..."><button class="btn w" onclick="sendChat()">পাঠান</button><button class="btn l w" style="margin-top:8px" onclick="closeOv()">বন্ধ করুন</button>`);
+await renderChat()};
+async function renderChat(){try{const s=await getDocs(query(collection(db,'chat'),orderBy('createdAt','desc'),limit(40)));const L=s.docs.map(d=>d.data()).reverse();const el=$('chl');if(!el)return;
+el.innerHTML=L.map(m=>`<div class="ni"><div><b>${esc(m.name)}</b><div>${esc(m.text)}</div></div></div>`).join('')||'<div class="mu" style="padding:12px 0">এখনো কোনো বার্তা নেই</div>';el.scrollTop=el.scrollHeight}catch(e){E(e)}}
+window.sendChat=async()=>{const t=($('cin').value||'').trim();if(!t||!S.user)return;
+try{await addDoc(collection(db,'chat'),{uid:S.user.uid,name:S.user.name,text:t.slice(0,300),createdAt:serverTimestamp()});$('cin').value='';await renderChat()}catch(e){E(e)}};
 </script>
 </body></html>

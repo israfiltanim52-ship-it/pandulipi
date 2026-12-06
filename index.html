@@ -83,6 +83,15 @@ textarea{min-height:150px;resize:vertical}
 .ni svg{width:18px;height:18px;color:var(--g);flex:none;margin-top:2px}
 .sr{padding:12px 0;border-bottom:1px solid var(--ln);cursor:pointer}.sr b{font-size:15px}
 #sh{width:100%!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;overflow-y:auto!important;margin:0!important}
+#ov.show #sh{animation:shIn .3s ease both}
+@keyframes shIn{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
+.btn{transition:transform .12s ease,opacity .2s ease}
+.btn:active{transform:scale(.96)}
+.act{transition:transform .15s ease,color .2s ease}
+.act:active{transform:scale(1.2)}
+.card{transition:transform .2s ease,box-shadow .2s ease}
+.pcv{box-shadow:inset 0 -70px 60px -30px rgba(0,0,0,.28)}
+.pav{box-shadow:0 8px 20px rgba(92,58,33,.28)}
 </style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5C3A21"><link rel="apple-touch-icon" href="assets/icon.svg"></head>
 <body>
 <div class="app" id="app">
@@ -113,11 +122,12 @@ function nav(){const T=[['home','হোম'],['pen','লেখা'],['bag','দ�
 $('nv').innerHTML=T.map(([k,l])=>`<button class="${S.tab===k?'on':''}" onclick="goT('${k}')">${ic(k)}${l}</button>`).join('')}
 function toast(s){const t=$('t');t.textContent=s;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800)}
 function need(f){if(S.user)return f();S.pend=f;login()}
-function openOv(h){$('sh').innerHTML=h;$('ov').classList.add('show')}
-function closeOv(){$('ov').classList.remove('show')}
+function openOv(h){if(!$('ov').classList.contains('show')){try{history.pushState({ov:1},'')}catch(e){}}$('sh').innerHTML=h;$('ov').classList.add('show')}
+function closeOv(){if(!$('ov').classList.contains('show'))return;if(history.state&&history.state.ov){history.back();return}$('ov').classList.remove('show')}
+window.addEventListener('popstate',()=>{$('ov').classList.remove('show')});
 function init(){return S.user?S.user.name.trim()[0]:'অ'}
 function dn(p){return p.pen||p.a}
-function verif(p){const mine=S.user&&p.au===S.user.uid;const v=p.v||(mine&&(S.user.verified?(S.user.vc||'blue'):(S.fol>=100?'blue':0)));if(!v)return '';const c=v==='gold'?'#D4AF37':'#1E88E5';return `<svg viewBox="0 0 24 24" title="ভেরিফায়েড" style="width:15px;height:15px;color:${c};vertical-align:-2px"><path fill="currentColor" d="M12 2l2.9 6.6L22 9.3l-5.2 4.7L18.2 21 12 17.3 5.8 21l1.4-7L2 9.3l7.1-.7z"/></svg>`}
+function verif(p){const mine=S.user&&p.au===S.user.uid;const v=p.v||(mine&&(S.user.verified?(S.user.vc||'blue'):(S.fol>=100?'blue':0)));if(!v)return '';const c=v==='gold'?'#D4AF37':'#1E88E5';return `<svg viewBox="0 0 24 24" title="ভেরিফায়েড" style="width:15px;height:15px;color:${c};vertical-align:-2px"><circle cx="12" cy="12" r="11" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M7 12.5l3.2 3.2L17 9"/></svg>`}
 function card(p,i){return `<div class="card"><div class="cv" style="background:${bgOf(p)}"><span class="tag">${p.c}${p.fo?' · শুধু ফলোয়ার':''}</span><div class="big">${p.a[0]}</div></div>
 <div class="pad"><div class="ttl">${p.t}</div><button class="au" onclick="viewP(${i})">${dn(p)}</button> ${verif(p)}
 <button class="au" style="color:var(--mu);font-weight:400;margin-left:6px" onclick="need(()=>toggleF(${i}))">${S.ff[p.a]?'অনুসরণ করছেন':'+ অনুসরণ'}</button>
@@ -167,7 +177,7 @@ function tg(k){S[k]=!S[k];if(k==='dark')S.dark=S[k]?1:0;rn()}
 function sets(){const r=(l,k)=>`<div class="set" onclick="tg('${k}')">${l}<span class="tg ${S[k]?'on':''}"></span></div>`;
 const a=(l,f)=>`<div class="set" onclick="${f}">${l}</div>`;
 const adm=S.user&&S.user.isAdmin?a('অ্যাডমিন: ভেরিফাই আবেদন','need(openAdmin)'):'';
-return `<h2>সেটিংস</h2><div class="card">${r('নোটিফিকেশন','nt')}${r('ডার্ক মোড','dark')}${a('১০০ ফলোয়ারের সুবিধা','perks()')}${a('প্রাইভেসি','need(openPriv)')}${a('আমার ইতিহাস','openHist()')}${a('আমি যাদের ফলো করি','need(openFollowing)')}${a('ভেরিফাইয়ের জন্য আবেদন','need(openVerify)')}${a('ভূমিকা পরিবর্তন','need(openRole)')}${a('সাহায্য','openHelp()')}<div class="set" onclick="openDev()">অ্যাপ নির্মাতা</div>${adm}${a('অ্যাকাউন্ট মুছুন','need(openDel)')}<div class="set" style="color:#c62828;border:0" onclick="logout()">লগআউট</div></div>`}
+return `<h2>সেটিংস</h2><div class="card">${r('নোটিফিকেশন','nt')}${r('ডার্ক মোড','dark')}${a('১০০ ফলোয়ারের সুবিধা','perks()')}${a('প্রাইভেসি','need(openPriv)')}${a('আমার ইতিহাস','openHist()')}${a('আমি যাদের ফলো করি','need(openFollowing)')}${a('ভেরিফাইয়ের জন্য আবেদন','need(openVerify)')}${a('ভূমিকা পরিবর্তন','need(openRole)')}${a('সাহায্য','openHelp()')}<div class="set" onclick="openDev()">অ্যাপ নির্মাতা</div>${a('দোকানে বই যোগ করুন','need(openBook)')}${adm}${a('অ্যাকাউন্ট মুছুন','need(openDel)')}<div class="set" style="color:#c62828;border:0" onclick="logout()">লগআউট</div></div>`}
 function login(){const pb=S.role==='প্রকাশনী';openOv(`<div class="logo" style="text-align:center;font-size:18px;margin-bottom:14px">পাণ্ডুলিপি<i>.</i></div><div class="mu" style="text-align:center;margin-bottom:12px">পাণ্ডুলিপির অফিসিয়াল পেজ ফলো করুন <button class="btn l" style="margin-top:6px" onclick="followOfficial()">অফিসিয়াল ফলো করুন</button></div>
 <input id="ln" placeholder="পুরো নাম"><input id="le" placeholder="ইমেইল / ফোন নাম্বার"><input id="lp" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
 <div class="mu" style="margin-bottom:6px">আপনি কে</div><div class="seg">${['পাঠক','লেখক','প্রকাশনী'].map(r=>`<button class="${S.role===r?'on':''}" onclick="S.role='${r}';login()">${r}</button>`).join('')}</div>
@@ -182,9 +192,9 @@ function bgOf(p){return p.img?`url("${p.img}") center/cover no-repeat`:(p.g>=0&&
 function notifs(){const me=S.user?S.user.name:null;const L=[];if(!me)return L;
 S.posts.forEach((p,i)=>{if(p.a!==me)return;if(p.l>0)L.push({t:`"${p.t}" লেখাটি ${n(p.l)} জন পছন্দ করেছেন`,i});if(p.cm>0)L.push({t:`"${p.t}" লেখায় ${n(p.cm)}টি মন্তব্য এসেছে`,i})});
 if(S.fol>0)L.push({t:`আপনাকে ${n(S.fol)} জন অনুসরণ করছেন`,i:null});return L}
-function updBadge(){const b=$('nb');if(!b)return;const c=notifs().length;b.textContent=n(c);b.style.display=c?'grid':'none'}
+function updBadge(){const b=$('nb');if(!b)return;const c=Math.max(0,notifs().length-(S.nSeen||0));b.textContent=n(c);b.style.display=c?'grid':'none'}
 function notifGo(i){if(i==null){toast('নতুন অনুসারী যুক্ত হয়েছে');return}closeOv();rd(i)}
-function openNotif(){const L=notifs();openOv(`<h2 style="font-size:18px;margin-bottom:6px">নোটিফিকেশন (${n(L.length)})</h2>`+(L.length?L.map(x=>`<div class="ni" style="cursor:pointer" onclick="notifGo(${x.i==null?'null':x.i})">${ic('bell')}<div>${x.t}</div></div>`).join(''):'<div class="mu" style="padding:12px 0">এখনো কোনো নতুন নোটিফিকেশন নেই</div>')+`<button class="btn l w" style="margin-top:12px" onclick="closeOv()">বন্ধ করুন</button>`)}
+function openNotif(){const L=notifs();S.nSeen=L.length;setTimeout(updBadge,0);openOv(`<h2 style="font-size:18px;margin-bottom:6px">নোটিফিকেশন (${n(L.length)})</h2>`+(L.length?L.map(x=>`<div class="ni" style="cursor:pointer" onclick="notifGo(${x.i==null?'null':x.i})">${ic('bell')}<div>${x.t}</div></div>`).join(''):'<div class="mu" style="padding:12px 0">এখনো কোনো নতুন নোটিফিকেশন নেই</div>')+`<button class="btn l w" style="margin-top:12px" onclick="closeOv()">বন্ধ করুন</button>`)}
 function openSearch(){openOv(`<h2 style="font-size:18px;margin-bottom:10px">খুঁজুন</h2><input id="sq" placeholder="লেখকের নাম, লেখার নাম বা ধরন (গল্প, কবিতা...)" oninput="srch()"><div id="sres"></div><button class="btn l w" style="margin-top:8px" onclick="closeOv()">বন্ধ করুন</button>`);srch();setTimeout(()=>{const q=$('sq');if(q)q.focus()},50)}
 function srch(){const q=(($('sq')||{}).value||'').trim().toLowerCase();const r=$('sres');if(!r)return;
 if(!q){r.innerHTML='<div class="mu" style="padding:12px 0">লেখকের নাম, লেখার নাম বা ধরন লিখুন</div>';return}
@@ -196,7 +206,7 @@ $('et').value=p.t;$('eb').value=p.x}
 function openDash(){const me=S.user.name;const L=S.posts.map((p,i)=>[p,i]).filter(([p])=>p.a===me);
 const likes=L.reduce((s,[p,i])=>s+p.l+(S.liked[i]?1:0),0),cms=L.reduce((s,[p])=>s+p.cm,0);
 openOv(`<h2 style="font-size:18px;margin-bottom:8px">ড্যাশবোর্ড</h2><div class="st"><div><b>${n(S.fol||0)}</b><span>ফলোয়ার</span></div><div><b>${n(L.length)}</b><span>মোট লেখা</span></div><div><b>${n(likes)}</b><span>লাইক</span></div><div><b>${n(cms)}</b><span>কমেন্ট</span></div></div><h2 style="font-size:16px;margin-top:10px">আমার লেখাগুলো</h2>`+(L.length?L.map(([p,i])=>`<div class="ni" style="justify-content:space-between"><div><b>${p.t}</b><div class="mu">${p.c}</div></div><div class="mu">${n(p.l+(S.liked[i]?1:0))} লাইক</div></div>`).join(''):'<div class="mu" style="padding:12px 0">এখনো কোনো লেখা নেই</div>')+`<button class="btn l w" style="margin-top:12px" onclick="closeOv()">বন্ধ করুন</button>`)}
-function openProfEdit(){const u=S.user;openOv(`<h2 style="font-size:18px;margin-bottom:10px">প্রোফাইল এডিট</h2><div class="mu" style="margin-bottom:4px">নাম</div><input id="pn"><div class="mu" style="margin-bottom:4px">প্রতিষ্ঠান / বিবরণ</div><input id="po" placeholder="যেমন: বিশ্ববিদ্যালয়, সংস্থা"><div class="mu" style="margin-bottom:4px">ছদ্মনাম / কলমের নাম (ঐচ্ছিক)</div><input id="pp" placeholder="যেমন: ছন্দভানু"><button class="btn w" onclick="saveProf()">সেভ করুন</button><button class="btn l w" style="margin-top:8px" onclick="closeOv()">বাতিল</button>`);$('pn').value=u.name;$('po').value=u.org||'';$('pp').value=u.pen||''}
+function openProfEdit(){const u=S.user;openOv(`<h2 style="font-size:18px;margin-bottom:10px">প্রোফাইল এডিট</h2><div class="mu" style="margin-bottom:4px">নাম</div><input id="pn" placeholder="আপনার নাম এডিট করুন"><div class="mu" style="margin-bottom:4px">প্রতিষ্ঠান / বিবরণ</div><input id="po" placeholder="পিরোজপুর ফাজিল ডিগ্রি মাদ্রাসা"><div class="mu" style="margin-bottom:4px">ছদ্মনাম / কলমের নাম (ঐচ্ছিক)</div><input id="pp" placeholder="সভাকবি"><button class="btn w" onclick="saveProf()">সেভ করুন</button><button class="btn l w" style="margin-top:8px" onclick="closeOv()">বাতিল</button>`);$('pn').value=u.name;$('po').value=u.org||'';$('pp').value=u.pen||''}
 function shr(i){const p=S.posts[i];if(!p)return;const txt=`${p.t} — ${dn(p)} (পাণ্ডুলিপি)`;const url=location.href;
 if(navigator.share){navigator.share({title:p.t,text:txt,url}).catch(()=>{});return}
 if(navigator.clipboard){navigator.clipboard.writeText(txt+' '+url).then(()=>toast('লিংক কপি হয়েছে'),()=>toast('কপি করা যায়নি'))}else toast('কপি করা যায়নি')}
@@ -229,10 +239,10 @@ function openHelp(){openOv(`<h2 style="font-size:18px;margin-bottom:8px">সা�
 function openBook(){if(!S.user||S.fol<100){toast('১০০ ফলোয়ার হলে বই তুলতে পারবেন');return}
 openOv(`<h2 style="font-size:18px;margin-bottom:10px">বই দোকানে তুলুন</h2><input id="bt" placeholder="বইয়ের নাম"><input id="bp" placeholder="দাম (টাকায়), যেমন 250" inputmode="numeric"><select id="bg">${CVN.map((c,i)=>`<option value="${i}">${c}</option>`).join('')}</select><button class="btn w" onclick="addBook()">তুলুন</button><button class="btn l w" style="margin-top:8px" onclick="closeOv()">বাতিল</button>`)}
 const WA_URL='https://wa.me/8801340604552';
-const FB_URL='';
-function devCard(){return `<div class="pad" style="text-align:center"><img src="assets/developer.jpg" alt="ইসরাফিল তানিম" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid var(--g)"><div class="ttl" style="margin-top:10px">ইসরাফিল তানিম</div><div class="mu">অ্যাপ নির্মাতা · কবি ও সাহিত্যিক</div><div class="mu" style="margin-top:4px">শিক্ষার্থী, পিরোজপুর ফাজিল ডিগ্রি মাদ্রাসা</div><div class="mu">প্রযুক্তিপ্রেমী</div><div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px"><a class="btn" href="${WA_URL}" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp</a>${FB_URL?`<a class="btn l" href="${FB_URL}" target="_blank" rel="noopener" style="text-decoration:none">Facebook</a>`:''}</div><button class="btn l w" style="margin-top:12px" onclick="closeOv()">বন্ধ করুন</button></div>`}
+const FB_URL='https://web.facebook.com/people/Israfil-Tanim/61584581150543/';
+function devCard(){return `<div class="pad" style="text-align:center"><img src="assets/developer.jpg" alt="ইসরাফিল তানিম" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid var(--g)"><div class="ttl" style="margin-top:10px">ইসরাফিল তানিম</div><div class="mu" style="margin-top:4px">কবি ও সাহিত্যিক, প্রযুক্তিপ্রেমী</div><div class="mu" style="margin-top:4px">শিক্ষার্থী, পিরোজপুর ফাজিল ডিগ্রি মাদ্রাসা</div><div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px"><a class="btn" href="${WA_URL}" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp</a>${FB_URL?`<a class="btn l" href="${FB_URL}" target="_blank" rel="noopener" style="text-decoration:none">Facebook</a>`:''}</div><button class="btn l w" style="margin-top:12px" onclick="closeOv()">বন্ধ করুন</button></div>`}
 function openDev(){openOv(devCard())}
-function pickProfImg(el,f){const file=el.files&&el.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const mx=f==='cover'?900:400;const k=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);window.saveImg(f,c.toDataURL('image/jpeg',0.8))};im.src=r.result};r.readAsDataURL(file)}
+function pickProfImg(el,f){const file=el.files&&el.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const ratio=f==='cover'?3:1;let sw=im.width,sh=im.height;if(sw/sh>ratio){sw=sh*ratio}else{sh=sw/ratio}const sx=(im.width-sw)/2,sy=(im.height-sh)/2;const mx=f==='cover'?900:400;const k=Math.min(1,mx/sw);const c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);window.saveImg(f,c.toDataURL('image/jpeg',0.8))};im.src=r.result};r.readAsDataURL(file)}
 function rn(){const A=$('app');A.classList.toggle('dk',!!S.dark);const m=$('m'),y=m.scrollTop;m.innerHTML={home,pen:write,bag:shop,user:prof,gear:sets}[S.tab]();if(S.tab==='pen'){const a=$('wt'),b=$('wb');if(a)a.value=S.dt||'';if(b)b.value=S.db||''}nav();updBadge();m.scrollTop=y}
 rn();
 </script><script type="module">
@@ -251,7 +261,8 @@ onAuthStateChanged(auth,async u=>{try{
 if(u){const d=await getDoc(doc(db,'users',u.uid));let x=d.exists()?d.data():null;
 if(!x){x={name:(PP&&PP.name)||u.displayName||'নামহীন',role:PP?PP.role:S.role,org:PP?PP.org:'',followersCount:0,postsCount:0};await setDoc(doc(db,'users',u.uid),{...x,createdAt:serverTimestamp()})}
 if(x.suspended){toast('আপনার অ্যাকাউন্ট স্থগিত করা হয়েছে');await signOut(auth);return}
-S.user={uid:u.uid,name:x.name,role:x.role,org:x.org||'',verified:!!x.verified,verifyStatus:x.verifyStatus||'',isAdmin:!!x.isAdmin,vc:x.vc||'',pen:x.pen||'',photo:x.photo||'',cover:x.cover||''};S.priv=x.privacy||{};S.fol=x.followersCount||0;S.mine=x.postsCount||0;await loadFollows()}
+S.user={uid:u.uid,name:x.name,role:x.role,org:x.org||'',verified:!!x.verified,verifyStatus:x.verifyStatus||'',isAdmin:!!x.isAdmin,vc:x.vc||'',pen:x.pen||'',photo:x.photo||'',cover:x.cover||''};
+if(S.user.uid===OFFICIAL_UID&&(S.user.pen!=='সভাকবি'||S.user.org!=='পিরোজপুর ফাজিল ডিগ্রি মাদ্রাসা')){S.user.pen='সভাকবি';S.user.org='পিরোজপুর ফাজিল ডিগ্রি মাদ্রাসা';try{await updateDoc(doc(db,'users',S.user.uid),{org:S.user.org,pen:S.user.pen})}catch(e){}}S.priv=x.privacy||{};S.fol=x.followersCount||0;S.mine=x.postsCount||0;await loadFollows()}
 else{S.user=null;S.fol=0;S.mine=0;S.ff={}}
 await loadPosts();await loadBooks();const f=S.pend;S.pend=null;if(S.user&&f)f()}catch(e){E(e)}});
 window.doLogin=async g=>{try{

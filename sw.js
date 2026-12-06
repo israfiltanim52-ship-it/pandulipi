@@ -1,7 +1,7 @@
-const CACHE = 'pandulipi-v5';
-const FILES = ['./', './index.html', './manifest.json', './assets/icon.svg', './assets/developer.jpg',
-  './assets/covers/rain.svg', './assets/covers/book.svg', './assets/covers/tea.svg',
-  './assets/covers/village.svg', './assets/covers/sky.svg', './assets/covers/river.svg'];
+const CACHE = 'pandulipi-v9';
+const FILES = ['./', './index.html', './manifest.json', './icon.svg', './developer.jpg',
+  './rain.svg', './book.svg', './tea.svg',
+  './village.svg', './sky.svg', './river.svg', './clouds.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

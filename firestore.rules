@@ -78,6 +78,13 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // অর্ডার (বই ও পণ্য)
+    match /orders/{id} {
+      allow create: if signedIn() && request.resource.data.buyerId == request.auth.uid;
+      allow read: if isAdmin() || (signedIn() && resource.data.buyerId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
     // অ্যাডমিন লগ
     match /adminLogs/{id} {
       allow read, create: if isAdmin();

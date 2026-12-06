@@ -39,7 +39,7 @@ h2{font-size:21px;font-weight:700;margin-bottom:12px}
 .au{color:var(--pt);font-size:14px;background:none;border:0;font:inherit;font-weight:500;cursor:pointer;padding:0}
 .row{display:flex;align-items:center;gap:14px;margin-top:10px}
 .act{background:none;border:0;color:var(--mu);display:flex;align-items:center;gap:5px;font:inherit;font-size:14px;cursor:pointer}
-.act.on{color:#c62828}.act.on svg{fill:#c62828}
+.act.on{color:#8B5A2B}.act.on svg{fill:#8B5A2B}
 .btn{background:var(--pb);color:#fff;border:0;border-radius:12px;padding:9px 20px;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
 .btn.l{background:var(--card);color:var(--pt);border:1px solid var(--ln)}
 .btn.w{width:100%}
@@ -119,13 +119,13 @@ function card(p,i){return `<div class="card"><div class="cv" style="background:$
 <div class="pad"><div class="ttl">${p.t}</div><button class="au" onclick="viewP(${i})">${p.a}</button> ${verif(p)}
 <button class="au" style="color:var(--mu);font-weight:400;margin-left:6px" onclick="need(()=>toggleF(${i}))">${S.ff[p.a]?'অনুসরণ করছেন':'+ অনুসরণ'}</button>
 <div class="row"><button class="act ${S.liked[i]?'on':''}" onclick="need(()=>like(${i}))">${ic('heart')}${n(p.l+(S.liked[i]?1:0))}</button>
-<button class="act" onclick="need(()=>toast('কমেন্ট বক্স খুলবে'))">${ic('cm')}${n(p.cm)}</button>
-<button class="act ${S.saved[i]?'on':''}" style="${S.saved[i]?'color:var(--g)':''}" onclick="need(()=>{S.saved[${i}]=!S.saved[${i}];toast(S.saved[${i}]?'পড়ার তালিকায় রাখা হলো':'তালিকা থেকে সরানো হলো');rn()})">${ic('bk')}</button>
+<button class="act" onclick="need(()=>openComments(${i}))">${ic('cm')}${n(p.cm)}</button>
+<button class="act ${S.saved[i]?'on':''}" style="${S.saved[i]?'color:#8B5A2B':''}" onclick="need(()=>{S.saved[${i}]=!S.saved[${i}];toast(S.saved[${i}]?'পড়ার তালিকায় রাখা হলো':'তালিকা থেকে সরানো হলো');rn()})">${ic('bk')}</button>
 <button class="act" onclick="shr(${i})">${ic('share')}</button><button class="btn sp" onclick="rd(${i})">পড়ুন</button></div></div></div>`}
 function like(i){S.liked[i]=!S.liked[i];rn()}
 function toggleF(i){const a=S.posts[i].a;S.ff[a]=!S.ff[a];toast(S.ff[a]?a+'-কে অনুসরণ করছেন':'অনুসরণ বাদ হয়েছে');rn()}
 function rd(i){const p=S.posts[i];if(!p)return;if(!canSee(p)){openOv(`<div class="cv" style="background:${bgOf(p)};border-radius:14px;height:100px;margin-bottom:12px"></div><div class="ttl" style="font-size:22px">${p.t}</div><div class="mu" style="margin-bottom:10px">${p.a}</div><p class="mu" style="line-height:1.8;margin-bottom:16px">এই লেখাটি শুধু ফলোয়ারদের জন্য। লেখককে অনুসরণ করলে পড়তে পারবেন।</p><button class="btn w" onclick="closeOv();need(()=>toggleF(${i}))">অনুসরণ করুন</button><button class="btn l w" style="margin-top:8px" onclick="closeOv()">বন্ধ করুন</button>`);return}
-addHist(i);openOv(`<div class="cv" style="background:${bgOf(p)};border-radius:14px;height:100px;margin-bottom:12px"><span class="tag">${p.c}</span></div><div class="ttl" style="font-size:22px">${p.t}</div><div class="mu" style="margin-bottom:10px">${p.a}</div><p style="line-height:1.9;margin-bottom:16px">${p.x}</p><button class="btn l w" onclick="closeOv()">বন্ধ করুন</button>`)}
+addHist(i);openOv(`<div class="cv" style="background:${bgOf(p)};border-radius:14px;height:100px;margin-bottom:12px"><span class="tag">${p.c}</span></div><div class="ttl" style="font-size:22px">${p.t}</div><div class="mu" style="margin-bottom:10px">${p.a}</div><p style="line-height:1.9;margin-bottom:16px">${p.x}</p><button class="btn l w" style="margin-bottom:8px" onclick="need(()=>reportPost(${i}))">রিপোর্ট করুন</button><button class="btn l w" onclick="closeOv()">বন্ধ করুন</button>`)}
 function viewP(i){const p=S.posts[i];openOv(`<div class="pcv" style="background:${bgOf(p)}"></div><div class="av pav">${p.a[0]}</div><div style="text-align:center;font-weight:700;font-size:19px;margin-top:6px">${p.a} ${verif(p)}</div><div class="mu" style="text-align:center">লেখক</div>
 <div class="row" style="margin:14px 0"><button class="btn sp" style="flex:1" onclick="closeOv();need(()=>toggleF(${i}))">${S.ff[p.a]?'অনুসরণ করছেন':'অনুসরণ করুন'}</button><button class="btn l" style="flex:1" onclick="need(()=>toast('বন্ধুত্বের অনুরোধ পাঠানো হয়েছে'))">বন্ধু যোগ করুন</button></div>
 <p class="mu" style="text-align:center;margin-bottom:12px">অন্যের প্রোফাইলে Edit Profile ও Dashboard দেখা যায় না</p><button class="btn l w" onclick="closeOv()">বন্ধ করুন</button>`)}
@@ -164,7 +164,7 @@ function tg(k){S[k]=!S[k];if(k==='dark')S.dark=S[k]?1:0;rn()}
 function sets(){const r=(l,k)=>`<div class="set" onclick="tg('${k}')">${l}<span class="tg ${S[k]?'on':''}"></span></div>`;
 const a=(l,f)=>`<div class="set" onclick="${f}">${l}</div>`;
 const adm=S.user&&S.user.isAdmin?a('অ্যাডমিন: ভেরিফাই আবেদন','need(openAdmin)'):'';
-return `<h2>সেটিংস</h2><div class="card">${r('নোটিফিকেশন','nt')}${r('ডার্ক মোড','dark')}${a('১০০ ফলোয়ারের সুবিধা','perks()')}${a('প্রাইভেসি','need(openPriv)')}${a('আমার ইতিহাস','openHist()')}${a('আমি যাদের ফলো করি','need(openFollowing)')}${a('ভেরিফাইয়ের জন্য আবেদন','need(openVerify)')}${a('ভূমিকা পরিবর্তন','need(openRole)')}${a('সাহায্য','openHelp()')}<div class="set">অ্যাপ নির্মাতা: পাণ্ডুলিপি টিম</div>${adm}${a('অ্যাকাউন্ট মুছুন','need(openDel)')}<div class="set" style="color:#c62828;border:0" onclick="logout()">লগআউট</div></div>`}
+return `<h2>সেটিংস</h2><div class="card">${r('নোটিফিকেশন','nt')}${r('ডার্ক মোড','dark')}${a('১০০ ফলোয়ারের সুবিধা','perks()')}${a('প্রাইভেসি','need(openPriv)')}${a('আমার ইতিহাস','openHist()')}${a('আমি যাদের ফলো করি','need(openFollowing)')}${a('ভেরিফাইয়ের জন্য আবেদন','need(openVerify)')}${a('ভূমিকা পরিবর্তন','need(openRole)')}${a('সাহায্য','openHelp()')}<div class="set" onclick="openDev()">অ্যাপ নির্মাতা</div>${adm}${a('অ্যাকাউন্ট মুছুন','need(openDel)')}<div class="set" style="color:#c62828;border:0" onclick="logout()">লগআউট</div></div>`}
 function login(){const pb=S.role==='প্রকাশনী';openOv(`<div class="logo" style="text-align:center;font-size:18px;margin-bottom:14px">পাণ্ডুলিপি<i>.</i></div>
 <input id="ln" placeholder="পুরো নাম"><input id="le" placeholder="ইমেইল / ফোন নাম্বার"><input id="lp" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
 <div class="mu" style="margin-bottom:6px">আপনি কে</div><div class="seg">${['পাঠক','লেখক','প্রকাশনী'].map(r=>`<button class="${S.role===r?'on':''}" onclick="S.role='${r}';login()">${r}</button>`).join('')}</div>
@@ -224,6 +224,10 @@ function openDel(){openOv(`<h2 style="font-size:18px;color:#c62828">অ্যা
 function openHelp(){openOv(`<h2 style="font-size:18px;margin-bottom:8px">সাহায্য</h2><p style="line-height:1.8;font-size:14px">লেখা লিখতে নিচের "লেখা" ট্যাবে যান। লেখা পড়তে কার্ডে "পড়ুন" চাপুন। কাউকে ভালো লাগলে তাঁকে অনুসরণ করুন। পরে পড়ার জন্য বুকমার্ক চাপুন, সেই লেখা প্রোফাইলের "পড়ার তালিকা" থেকে খোলা যাবে। ১০০ ফলোয়ার হলে বিশেষ সুবিধা পাবেন। ভেরিফাই হতে চাইলে সেটিংস থেকে আবেদন করুন।</p><button class="btn l w" style="margin-top:12px" onclick="closeOv()">বন্ধ করুন</button>`)}
 function openBook(){if(!S.user||S.fol<100){toast('১০০ ফলোয়ার হলে বই তুলতে পারবেন');return}
 openOv(`<h2 style="font-size:18px;margin-bottom:10px">বই দোকানে তুলুন</h2><input id="bt" placeholder="বইয়ের নাম"><input id="bp" placeholder="দাম (টাকায়), যেমন 250" inputmode="numeric"><select id="bg">${CVN.map((c,i)=>`<option value="${i}">${c}</option>`).join('')}</select><button class="btn w" onclick="addBook()">তুলুন</button><button class="btn l w" style="margin-top:8px" onclick="closeOv()">বাতিল</button>`)}
+const WA_URL='https://wa.me/8801340604552';
+const FB_URL='';
+function devCard(){return `<div class="pad" style="text-align:center"><img src="assets/developer.jpg" alt="ইসরাফিল তানিম" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid var(--g)"><div class="ttl" style="margin-top:10px">ইসরাফিল তানিম</div><div class="mu">অ্যাপ নির্মাতা · কবি ও সাহিত্যিক</div><div class="mu" style="margin-top:4px">শিক্ষার্থী, পিরোজপুর ফাজিল ডিগ্রি মাদ্রাসা</div><div class="mu">প্রযুক্তিপ্রেমী</div><div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px"><a class="btn" href="${WA_URL}" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp</a>${FB_URL?`<a class="btn l" href="${FB_URL}" target="_blank" rel="noopener" style="text-decoration:none">Facebook</a>`:''}</div><button class="btn l w" style="margin-top:12px" onclick="closeOv()">বন্ধ করুন</button></div>`}
+function openDev(){openOv(devCard())}
 function rn(){const A=$('app');A.classList.toggle('dk',!!S.dark);const m=$('m'),y=m.scrollTop;m.innerHTML={home,pen:write,bag:shop,user:prof,gear:sets}[S.tab]();if(S.tab==='pen'){const a=$('wt'),b=$('wb');if(a)a.value=S.dt||'';if(b)b.value=S.db||''}nav();updBadge();m.scrollTop=y}
 rn();
 </script><script type="module">
@@ -241,6 +245,7 @@ async function loadBooks(){try{const s=await getDocs(query(collection(db,'books'
 onAuthStateChanged(auth,async u=>{try{
 if(u){const d=await getDoc(doc(db,'users',u.uid));let x=d.exists()?d.data():null;
 if(!x){x={name:(PP&&PP.name)||u.displayName||'নামহীন',role:PP?PP.role:S.role,org:PP?PP.org:'',followersCount:0,postsCount:0};await setDoc(doc(db,'users',u.uid),{...x,createdAt:serverTimestamp()})}
+if(x.suspended){toast('আপনার অ্যাকাউন্ট স্থগিত করা হয়েছে');await signOut(auth);return}
 S.user={uid:u.uid,name:x.name,role:x.role,org:x.org||'',verified:!!x.verified,verifyStatus:x.verifyStatus||'',isAdmin:!!x.isAdmin};S.priv=x.privacy||{};S.fol=x.followersCount||0;S.mine=x.postsCount||0;await loadFollows()}
 else{S.user=null;S.fol=0;S.mine=0;S.ff={}}
 await loadPosts();await loadBooks();const f=S.pend;S.pend=null;if(S.user&&f)f()}catch(e){E(e)}});
@@ -285,11 +290,6 @@ window.unfollowName=async nm=>{const uid=S.ffu[nm];if(!uid||!S.user)return;
 try{await deleteDoc(doc(db,'follows',S.user.uid+'_'+uid));await updateDoc(doc(db,'users',uid),{followersCount:increment(-1)});S.ff[nm]=false;delete S.ffu[nm];toast('অনুসরণ বাদ হয়েছে');openFollowing()}catch(e){E(e)}};
 window.submitVerify=async()=>{const r=($('vr').value||'').trim();if(r.length<10){toast('কারণ কমপক্ষে ১০ অক্ষরে লিখুন');return}
 try{await addDoc(collection(db,'verifyRequests'),{uid:S.user.uid,name:S.user.name,reason:r,status:'pending',createdAt:serverTimestamp()});await updateDoc(doc(db,'users',S.user.uid),{verifyStatus:'pending'});S.user.verifyStatus='pending';closeOv();toast('আবেদন পাঠানো হয়েছে')}catch(e){E(e)}};
-window.openAdmin=async()=>{if(!S.user||!S.user.isAdmin){toast('শুধু অ্যাডমিন দেখতে পারবেন');return}
-try{const s=await getDocs(query(collection(db,'verifyRequests'),where('status','==','pending'),limit(50)));
-const L=s.docs.map(d=>({id:d.id,...d.data()}));
-openOv(`<h2 style="font-size:18px;margin-bottom:8px">ভেরিফাই আবেদন (${L.length})</h2>`+(L.length?L.map(r=>`<div class="ni" style="justify-content:space-between;flex-wrap:wrap"><div><b>${esc(r.name)}</b><div class="mu">${esc(r.reason)}</div></div><div style="margin-top:6px"><button class="btn" onclick="decideVerify('${r.id}','${r.uid}',true)">অনুমোদন</button> <button class="btn l" onclick="decideVerify('${r.id}','${r.uid}',false)">প্রত্যাখ্যান</button></div></div>`).join(''):'<div class="mu" style="padding:12px 0">কোনো আবেদন নেই</div>')+`<button class="btn l w" style="margin-top:12px" onclick="closeOv()">বন্ধ করুন</button>`)}catch(e){E(e)}};
-window.decideVerify=async(id,uid,ok)=>{try{await updateDoc(doc(db,'verifyRequests',id),{status:ok?'approved':'rejected'});await updateDoc(doc(db,'users',uid),{verified:ok,verifyStatus:ok?'approved':'rejected'});toast(ok?'অনুমোদন দেওয়া হয়েছে':'প্রত্যাখ্যান করা হয়েছে');window.openAdmin()}catch(e){E(e)}};
 window.delAcc=async()=>{try{const u=auth.currentUser;if(!u){toast('আগে লগইন করুন');return}
 await deleteDoc(doc(db,'users',u.uid));await deleteUser(u);closeOv();toast('অ্যাকাউন্ট মুছে ফেলা হয়েছে')}catch(e){if(e.code==='auth/requires-recent-login'){toast('আবার লগইন করে চেষ্টা করুন');await signOut(auth)}else E(e)}};
 window.addBook=async()=>{const t=($('bt').value||'').trim(),p=($('bp').value||'').trim(),g=+$('bg').value;if(!t||!p){toast('নাম ও দাম দিন');return}
@@ -301,5 +301,61 @@ async function renderChat(){try{const s=await getDocs(query(collection(db,'chat'
 el.innerHTML=L.map(m=>`<div class="ni"><div><b>${esc(m.name)}</b><div>${esc(m.text)}</div></div></div>`).join('')||'<div class="mu" style="padding:12px 0">এখনো কোনো বার্তা নেই</div>';el.scrollTop=el.scrollHeight}catch(e){E(e)}}
 window.sendChat=async()=>{const t=($('cin').value||'').trim();if(!t||!S.user)return;
 try{await addDoc(collection(db,'chat'),{uid:S.user.uid,name:S.user.name,text:t.slice(0,300),createdAt:serverTimestamp()});$('cin').value='';await renderChat()}catch(e){E(e)}};
+
+const MAIN_ADMIN='lTW0l6t4zaOK1cVDh8unCCDHwjr2';
+const isAdm=()=>!!(S.user&&S.user.isAdmin);
+function admShow(h){$('sh').innerHTML=h;$('ov').classList.add('show')}
+function admShell(tab,body){const T=[['dash','ড্যাশবোর্ড'],['verify','ভেরিফাই'],['users','ব্যবহারকারী'],['posts','লেখা'],['books','বই'],['chat','চ্যাট'],['reports','রিপোর্ট'],['logs','লগ']];if(S.user&&S.user.uid===MAIN_ADMIN)T.push(['admins','অ্যাডমিন']);
+return `<h2 style="font-size:18px;margin-bottom:8px">অ্যাডমিন প্যানেল</h2><div class="chips">${T.map(([k,l])=>`<button class="chip ${tab===k?'on':''}" onclick="adminTab('${k}')">${l}</button>`).join('')}</div>${body}<button class="btn l w" style="margin-top:12px" onclick="closeOv()">বন্ধ করুন</button>`}
+window.openAdmin=async()=>{if(!isAdm()){toast('শুধু অ্যাডমিন দেখতে পারবেন');return}await adminTab('dash')};
+window.adminTab=async tab=>{if(!isAdm())return;admShow(admShell(tab,'<div class="mu">লোড হচ্ছে...</div>'));
+try{const body=await ADM[tab]();admShow(admShell(tab,body))}catch(e){E(e)}};
+window.admFilter=(id,cls)=>{const q=($(id).value||'').trim().toLowerCase();document.querySelectorAll('.'+cls).forEach(el=>{el.style.display=el.dataset.n.includes(q)?'':'none'})};
+async function alog(action,target){try{await addDoc(collection(db,'adminLogs'),{by:S.user.uid,byName:S.user.name,action,target:String(target||''),createdAt:serverTimestamp()})}catch(e){}}
+const ADM={
+ async dash(){const [u,p,b,v,r]=await Promise.all([getDocs(collection(db,'users')),getDocs(collection(db,'posts')),getDocs(collection(db,'books')),getDocs(query(collection(db,'verifyRequests'),where('status','==','pending'))),getDocs(query(collection(db,'reports'),where('status','==','open')))]);
+  return `<div class="st"><div><b>${n(u.size)}</b><span>ব্যবহারকারী</span></div><div><b>${n(p.size)}</b><span>লেখা</span></div><div><b>${n(b.size)}</b><span>বই</span></div></div><div class="st"><div><b>${n(v.size)}</b><span>বাকি আবেদন</span></div><div><b>${n(r.size)}</b><span>খোলা রিপোর্ট</span></div></div>`},
+ async verify(){const s=await getDocs(query(collection(db,'verifyRequests'),where('status','==','pending'),limit(50)));
+  return s.docs.map(d=>{const r=d.data();return `<div class="ni" style="flex-wrap:wrap"><div style="flex:1"><b>${esc(r.name)}</b><div class="mu">${esc(r.reason)}</div></div><div style="width:100%;margin-top:6px"><button class="btn" onclick="decideVerify('${d.id}','${r.uid}',true)">অনুমোদন</button> <button class="btn l" onclick="decideVerify('${d.id}','${r.uid}',false)">প্রত্যাখ্যান</button></div></div>`}).join('')||'<div class="mu">কোনো আবেদন নেই</div>'},
+ async users(){const s=await getDocs(query(collection(db,'users'),limit(100)));
+  return `<input id="aq" placeholder="নাম খুঁজুন" oninput="admFilter('aq','usr')">`+s.docs.map(d=>{const x=d.data();return `<div class="ni usr" data-n="${esc(String(x.name||'').toLowerCase())}" style="flex-wrap:wrap"><div style="flex:1"><b>${esc(x.name)}</b> ${x.isAdmin?'· অ্যাডমিন':''} ${x.suspended?'· স্থগিত':''}<div class="mu">${esc(x.role||'')} · ${x.verified?'ভেরিফায়েড':'ভেরিফায়েড নয়'} · ফলোয়ার ${n(x.followersCount||0)}</div></div><div style="width:100%;margin-top:6px"><button class="btn l" onclick="admVerify('${d.id}',${!x.verified})">${x.verified?'ভেরিফাই বাতিল':'ভেরিফাই করুন'}</button> <button class="btn l" onclick="admSuspend('${d.id}',${!x.suspended})">${x.suspended?'স্থগিত তোলা':'স্থগিত করুন'}</button> <select onchange="admRole('${d.id}',this.value)">${['পাঠক','লেখক','প্রকাশনী'].map(r=>`<option ${x.role===r?'selected':''}>${r}</option>`).join('')}</select></div></div>`}).join('')},
+ async posts(){const s=await getDocs(query(collection(db,'posts'),orderBy('createdAt','desc'),limit(60)));
+  return `<input id="aq" placeholder="শিরোনাম বা লেখক খুঁজুন" oninput="admFilter('aq','pst')">`+s.docs.map(d=>{const x=d.data();return `<div class="ni pst" data-n="${esc(((x.title||'')+' '+(x.authorName||'')).toLowerCase())}" style="justify-content:space-between;flex-wrap:wrap"><div style="flex:1"><b>${esc(x.title)}</b><div class="mu">${esc(x.authorName)} · ${esc(x.category)}</div></div><div><button class="btn l" onclick="admEditPost('${d.id}')">এডিট</button> <button class="btn l" style="color:#c62828" onclick="admDelPost('${d.id}')">মুছুন</button></div></div>`}).join('')||'<div class="mu">কোনো লেখা নেই</div>'},
+ async books(){const s=await getDocs(query(collection(db,'books'),orderBy('createdAt','desc'),limit(60)));return s.docs.map(d=>{const x=d.data();return `<div class="ni"><div style="flex:1"><b>${esc(x.t)}</b><div class="mu">${esc(x.a)} · ${esc(x.p)}</div></div><button class="btn l" style="color:#c62828" onclick="admDelBook('${d.id}')">মুছুন</button></div>`}).join('')||'<div class="mu">কোনো বই নেই</div>'},
+ async chat(){const s=await getDocs(query(collection(db,'chat'),orderBy('createdAt','desc'),limit(60)));return s.docs.map(d=>{const x=d.data();return `<div class="ni"><div style="flex:1"><b>${esc(x.name)}</b><div>${esc(x.text)}</div></div><button class="btn l" style="color:#c62828" onclick="admDelChat('${d.id}')">মুছুন</button></div>`}).join('')||'<div class="mu">কোনো বার্তা নেই</div>'},
+ async reports(){const s=await getDocs(query(collection(db,'reports'),where('status','==','open'),limit(60)));return s.docs.map(d=>{const x=d.data();return `<div class="ni" style="flex-wrap:wrap"><div style="flex:1"><b>${esc(x.title)}</b><div class="mu">${esc(x.author)} · কারণ: ${esc(x.reason)}</div></div><div style="width:100%;margin-top:6px"><button class="btn l" style="color:#c62828" onclick="admDelPost('${x.postId}','${d.id}')">লেখা মুছুন</button> <button class="btn l" onclick="admDismiss('${d.id}')">বাতিল</button></div></div>`}).join('')||'<div class="mu">কোনো খোলা রিপোর্ট নেই</div>'},
+ async logs(){const s=await getDocs(query(collection(db,'adminLogs'),orderBy('createdAt','desc'),limit(100)));return s.docs.map(d=>{const x=d.data();return `<div class="ni"><div><b>${esc(x.byName)}</b> — ${esc(x.action)}<div class="mu">${esc(x.target)}</div></div></div>`}).join('')||'<div class="mu">কোনো লগ নেই</div>'},
+ async admins(){const s=await getDocs(query(collection(db,'users'),where('isAdmin','==',true)));
+  return '<div class="mu" style="margin-bottom:6px">বর্তমান অ্যাডমিন</div>'+s.docs.map(d=>{const x=d.data();return `<div class="ni"><div style="flex:1"><b>${esc(x.name)}</b></div>${d.id===MAIN_ADMIN?'<span class="mu">মূল অ্যাডমিন</span>':`<button class="btn l" onclick="admSetAdmin('${d.id}',false)">সরান</button>`}</div>`}).join('')+'<div class="mu" style="margin:10px 0 6px">নতুন অ্যাডমিন (UID দিন)</div><input id="nuid" placeholder="UID"><button class="btn w" onclick="admSetAdmin($(\'nuid\').value.trim(),true)">অ্যাডমিন বানান</button>'}
+};
+window.decideVerify=async(id,uid,ok)=>{try{await updateDoc(doc(db,'verifyRequests',id),{status:ok?'approved':'rejected'});await updateDoc(doc(db,'users',uid),{verified:ok,verifyStatus:ok?'approved':'rejected'});await alog(ok?'ভেরিফাই অনুমোদন':'ভেরিফাই প্রত্যাখ্যান',uid);toast('সম্পন্ন');adminTab('verify')}catch(e){E(e)}};
+window.admVerify=async(uid,v)=>{try{await updateDoc(doc(db,'users',uid),{verified:v});await alog(v?'ভেরিফাই করা':'ভেরিফাই বাতিল',uid);adminTab('users')}catch(e){E(e)}};
+window.admSuspend=async(uid,v)=>{try{if(uid===MAIN_ADMIN){toast('মূল অ্যাডমিনকে স্থগিত করা যাবে না');return}await updateDoc(doc(db,'users',uid),{suspended:v});await alog(v?'স্থগিত করা':'স্থগিত তোলা',uid);adminTab('users')}catch(e){E(e)}};
+window.admRole=async(uid,r)=>{try{await updateDoc(doc(db,'users',uid),{role:r});await alog('ভূমিকা বদল: '+r,uid);toast('ভূমিকা বদলানো হয়েছে')}catch(e){E(e)}};
+window.admSetAdmin=async(uid,v)=>{if(S.user.uid!==MAIN_ADMIN){toast('শুধু মূল অ্যাডমিন এটা করতে পারবেন');return}
+if(!uid){toast('UID দিন');return}if(uid===MAIN_ADMIN&&!v){toast('মূল অ্যাডমিন সরানো যাবে না');return}
+try{await updateDoc(doc(db,'users',uid),{isAdmin:v});await alog(v?'অ্যাডমিন বানানো':'অ্যাডমিন সরানো',uid);adminTab('admins')}catch(e){E(e)}};
+window.admEditPost=async id=>{try{const x=(await getDoc(doc(db,'posts',id))).data();
+admShow(`<h2 style="font-size:18px;margin-bottom:8px">লেখা এডিট</h2><input id="aet"><textarea id="aeb"></textarea><button class="btn w" onclick="admSavePost('${id}')">সেভ করুন</button><button class="btn l w" style="margin-top:8px" onclick="adminTab('posts')">বাতিল</button>`);
+$('aet').value=x.title||'';$('aeb').value=x.body||''}catch(e){E(e)}};
+window.admSavePost=async id=>{try{await updateDoc(doc(db,'posts',id),{title:$('aet').value.trim(),body:$('aeb').value.trim()});await alog('লেখা এডিট',id);adminTab('posts')}catch(e){E(e)}};
+window.admDelPost=async(id,repId)=>{if(!confirm('লেখাটি মুছবেন?'))return;try{await deleteDoc(doc(db,'posts',id));if(repId)await updateDoc(doc(db,'reports',repId),{status:'closed'});await alog('লেখা মুছে ফেলা',id);adminTab(repId?'reports':'posts')}catch(e){E(e)}};
+window.admDelBook=async id=>{if(!confirm('বইটি মুছবেন?'))return;try{await deleteDoc(doc(db,'books',id));await alog('বই মুছে ফেলা',id);await loadBooks();adminTab('books')}catch(e){E(e)}};
+window.admDelChat=async id=>{try{await deleteDoc(doc(db,'chat',id));await alog('চ্যাট বার্তা মুছে ফেলা',id);adminTab('chat')}catch(e){E(e)}};
+window.admDismiss=async id=>{try{await updateDoc(doc(db,'reports',id),{status:'closed'});await alog('রিপোর্ট বাতিল',id);adminTab('reports')}catch(e){E(e)}};
+window.reportPost=async i=>{const p=S.posts[i];if(!p||!p.id){toast('এই লেখা রিপোর্ট করা যাবে না');return}
+const reason=prompt('রিপোর্টের কারণ লিখুন');if(!reason||!reason.trim())return;
+try{await addDoc(collection(db,'reports'),{postId:p.id,title:p.t,author:p.a,reason:reason.trim().slice(0,200),by:S.user.uid,status:'open',createdAt:serverTimestamp()});toast('রিপোর্ট পাঠানো হয়েছে')}catch(e){E(e)}};
+
+window.openComments=async i=>{const p=S.posts[i];if(!p)return;
+openOv(`<h2 style="font-size:18px;margin-bottom:8px">কমেন্ট</h2><div id="cml" style="max-height:300px;overflow-y:auto;margin-bottom:8px"></div><textarea id="cmt" placeholder="কমেন্ট লিখুন..." style="min-height:80px"></textarea><button class="btn w" onclick="addComment(${i})">পাঠান</button><button class="btn l w" style="margin-top:8px" onclick="closeOv()">বন্ধ করুন</button>`);
+await renderComments(i)};
+async function renderComments(i){const p=S.posts[i];const el=$('cml');if(!el||!p)return;
+try{let L=[];if(p.id){const s=await getDocs(query(collection(db,'posts',p.id,'comments'),orderBy('createdAt','asc'),limit(100)));L=s.docs.map(d=>d.data())}else L=p.cl||[];
+el.innerHTML=L.map(c=>`<div class="ni"><div><b>${esc(c.name)}</b><div>${esc(c.text)}</div></div></div>`).join('')||'<div class="mu" style="padding:10px 0">এখনো কোনো কমেন্ট নেই</div>';el.scrollTop=el.scrollHeight}catch(e){E(e)}}
+window.addComment=async i=>{const p=S.posts[i];const t=($('cmt').value||'').trim();if(!t||!S.user||!p)return;
+try{if(p.id){await addDoc(collection(db,'posts',p.id,'comments'),{uid:S.user.uid,name:S.user.name,text:t.slice(0,500),createdAt:serverTimestamp()});await updateDoc(doc(db,'posts',p.id),{commentsCount:increment(1)})}
+else{p.cl=p.cl||[];p.cl.push({name:S.user.name,text:t})}
+p.cm=(p.cm||0)+1;$('cmt').value='';await renderComments(i);rn()}catch(e){E(e)}};
 </script>
 </body></html>
